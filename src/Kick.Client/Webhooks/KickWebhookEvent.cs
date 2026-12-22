@@ -91,10 +91,9 @@ public sealed class KickWebhookEvent
     public required ReadOnlyMemory<byte> RawBody { get; init; }
 
     /// <summary>
-    /// Deserialized payload — one of the <c>Kick*Payload</c> types corresponding to
-    /// <see cref="EventType"/>. May be <see langword="null"/> if the event type is unknown.
+    /// The payload, one of the <c>Kick*Payload</c> types, as <see cref="EventType"/> says.
     /// </summary>
-    public required object Payload { get; init; }
+    public required IKickWebhookPayload Payload { get; init; }
 }
 
 // ─── Event-type string constants ─────────────────────────────────────────────
@@ -150,8 +149,17 @@ public static class KickEventTypes
 
 // ─── Payload types ───────────────────────────────────────────────────────────
 
+/// <summary>What every event carries: the channel it happened on.</summary>
+public interface IKickWebhookPayload
+{
+    /// <summary>
+    /// The channel. An app has one webhook URL, so with several channels this tells whose event it is.
+    /// </summary>
+    KickWebhookUser? Broadcaster { get; }
+}
+
 /// <summary>Payload for a <see cref="KickEventTypes.ChatMessageSent"/> event.</summary>
-public sealed class KickChatMessagePayload
+public sealed class KickChatMessagePayload : IKickWebhookPayload
 {
     /// <summary>Unique identifier for the chat message.</summary>
     [JsonPropertyName("message_id")]
@@ -223,7 +231,7 @@ public sealed class KickEmotePosition
 }
 
 /// <summary>Payload for a <see cref="KickEventTypes.ChannelFollowed"/> event.</summary>
-public sealed class KickChannelFollowedPayload
+public sealed class KickChannelFollowedPayload : IKickWebhookPayload
 {
     /// <summary>The channel that was followed.</summary>
     [JsonPropertyName("broadcaster")]
@@ -238,7 +246,7 @@ public sealed class KickChannelFollowedPayload
 /// Payload for <see cref="KickEventTypes.SubscriptionNew"/> and
 /// <see cref="KickEventTypes.SubscriptionRenewal"/> events.
 /// </summary>
-public sealed class KickSubscriptionPayload
+public sealed class KickSubscriptionPayload : IKickWebhookPayload
 {
     /// <summary>The channel the subscription is for.</summary>
     [JsonPropertyName("broadcaster")]
@@ -262,7 +270,7 @@ public sealed class KickSubscriptionPayload
 }
 
 /// <summary>Payload for a <see cref="KickEventTypes.SubscriptionGifts"/> event.</summary>
-public sealed class KickSubscriptionGiftsPayload
+public sealed class KickSubscriptionGiftsPayload : IKickWebhookPayload
 {
     /// <summary>The channel the subscriptions were gifted to.</summary>
     [JsonPropertyName("broadcaster")]
@@ -286,7 +294,7 @@ public sealed class KickSubscriptionGiftsPayload
 }
 
 /// <summary>Payload for a <see cref="KickEventTypes.RewardRedemptionUpdated"/> event.</summary>
-public sealed class KickRewardRedemptionPayload
+public sealed class KickRewardRedemptionPayload : IKickWebhookPayload
 {
     /// <summary>Unique identifier for the redemption.</summary>
     [JsonPropertyName("id")]
@@ -338,7 +346,7 @@ public sealed class KickRewardInfo
 }
 
 /// <summary>Payload for a <see cref="KickEventTypes.LivestreamStatusUpdated"/> event.</summary>
-public sealed class KickLivestreamStatusPayload
+public sealed class KickLivestreamStatusPayload : IKickWebhookPayload
 {
     /// <summary>The broadcaster whose livestream status changed.</summary>
     [JsonPropertyName("broadcaster")]
@@ -362,7 +370,7 @@ public sealed class KickLivestreamStatusPayload
 }
 
 /// <summary>Payload for a <see cref="KickEventTypes.LivestreamMetadataUpdated"/> event.</summary>
-public sealed class KickLivestreamMetadataPayload
+public sealed class KickLivestreamMetadataPayload : IKickWebhookPayload
 {
     /// <summary>The broadcaster whose stream metadata was updated.</summary>
     [JsonPropertyName("broadcaster")]
@@ -410,7 +418,7 @@ public sealed class KickStreamCategory
 }
 
 /// <summary>Payload for a <see cref="KickEventTypes.ModerationBanned"/> event.</summary>
-public sealed class KickModerationBannedPayload
+public sealed class KickModerationBannedPayload : IKickWebhookPayload
 {
     /// <summary>The channel broadcaster in whose channel the ban occurred.</summary>
     [JsonPropertyName("broadcaster")]
@@ -446,7 +454,7 @@ public sealed class KickBanMetadata
 }
 
 /// <summary>Payload for a <see cref="KickEventTypes.KicksGifted"/> event.</summary>
-public sealed class KickKicksGiftedPayload
+public sealed class KickKicksGiftedPayload : IKickWebhookPayload
 {
     /// <summary>The channel broadcaster in whose channel the KICKs were gifted.</summary>
     [JsonPropertyName("broadcaster")]

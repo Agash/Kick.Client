@@ -113,7 +113,7 @@ public sealed class KickWebhookHandler : IWebhookHandler<KickWebhookEvent>
             }
         }
 
-        object? payload;
+        IKickWebhookPayload? payload;
         try
         {
             payload = DeserializePayload(eventType, request.Body);
@@ -219,7 +219,7 @@ public sealed class KickWebhookHandler : IWebhookHandler<KickWebhookEvent>
         );
     }
 
-    private static object? DeserializePayload(string eventType, byte[] body)
+    private static IKickWebhookPayload? DeserializePayload(string eventType, byte[] body)
     {
         return eventType switch
         {

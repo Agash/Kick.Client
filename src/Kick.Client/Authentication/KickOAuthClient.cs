@@ -20,7 +20,7 @@ public sealed class KickOAuthClient : IDisposable
     /// <summary>
     /// Initializes a new <see cref="KickOAuthClient"/>.
     /// </summary>
-    /// <param name="http">The <see cref="HttpClient"/> to use for token requests.</param>
+    /// <param name="http">Sends the token requests. The caller owns it.</param>
     /// <param name="options">OAuth configuration (client ID, redirect URI, scopes).</param>
     /// <param name="oAuthBaseUrl">Base URL of the Kick identity server. Defaults to <c>https://id.kick.com</c>.</param>
     /// <param name="timeProvider">The clock token lifetimes are measured with. Defaults to the system clock.</param>
@@ -231,9 +231,5 @@ public sealed class KickOAuthClient : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose()
-    {
-        _http.Dispose();
-        _refreshGate.Dispose();
-    }
+    public void Dispose() => _refreshGate.Dispose();
 }

@@ -2,8 +2,6 @@ using Kick.Client.Authentication;
 using Kick.Client.Generated;
 using Kick.Client.Webhooks;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Kiota.Abstractions.Authentication;
-using Microsoft.Kiota.Http.HttpClientLibrary;
 
 namespace Kick.Client.DependencyInjection;
 
@@ -35,14 +33,9 @@ public static class KickClientServiceExtensions
         _ = services.AddSingleton(webhookOptions ?? new KickWebhookOptions());
         _ = services.AddSingleton(provider =>
             KickPublicKeyProvider.FromApi(
-                new KickApiClient(
-                    new HttpClientRequestAdapter(
-                        new AnonymousAuthenticationProvider(),
-                        httpClient: CreateHttpClient(provider)
-                    )
-                    {
-                        BaseUrl = addresses.ApiBaseUrl.TrimEnd('/'),
-                    }
+                KickApiClientFactory.CreateAnonymous(
+                    CreateHttpClient(provider),
+                    addresses.ApiBaseUrl
                 ),
                 provider.GetService<TimeProvider>()
             )

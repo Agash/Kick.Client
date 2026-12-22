@@ -12,6 +12,8 @@ namespace Kick.Client.Generated.Models.Endpoints
     public partial class GetChannel : IAdditionalDataHolder, IParsable
     #pragma warning restore CS1591
     {
+        /// <summary>The active_gifted_subscribers_count property</summary>
+        public int? ActiveGiftedSubscribersCount { get; set; }
         /// <summary>The active_subscribers_count property</summary>
         public int? ActiveSubscribersCount { get; set; }
         /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
@@ -93,6 +95,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         {
             return new Dictionary<string, Action<IParseNode>>
             {
+                { "active_gifted_subscribers_count", n => { ActiveGiftedSubscribersCount = n.GetIntValue(); } },
                 { "active_subscribers_count", n => { ActiveSubscribersCount = n.GetIntValue(); } },
                 { "banner_picture", n => { BannerPicture = n.GetStringValue(); } },
                 { "broadcaster_user_id", n => { BroadcasterUserId = n.GetIntValue(); } },
@@ -111,6 +114,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
+            writer.WriteIntValue("active_gifted_subscribers_count", ActiveGiftedSubscribersCount);
             writer.WriteIntValue("active_subscribers_count", ActiveSubscribersCount);
             writer.WriteStringValue("banner_picture", BannerPicture);
             writer.WriteIntValue("broadcaster_user_id", BroadcasterUserId);

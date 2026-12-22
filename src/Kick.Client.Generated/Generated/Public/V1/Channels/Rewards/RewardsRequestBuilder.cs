@@ -54,7 +54,7 @@ namespace Kick.Client.Generated.Public.V1.Channels.Rewards
         {
         }
         /// <summary>
-        /// Get channel rewards for a broadcaster&apos;s channel.Channels may have up to 15 rewards, including both enabled and disabled rewards.
+        /// Get channel rewards for a broadcaster&apos;s channel.Channels may have up to 50 rewards, including both enabled and disabled rewards.
         /// </summary>
         /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsGetResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -79,7 +79,7 @@ namespace Kick.Client.Generated.Public.V1.Channels.Rewards
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsGetResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Get channel rewards for a broadcaster&apos;s channel.Channels may have up to 15 rewards, including both enabled and disabled rewards.
+        /// Get channel rewards for a broadcaster&apos;s channel.Channels may have up to 50 rewards, including both enabled and disabled rewards.
         /// </summary>
         /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsResponse"/></returns>
         /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
@@ -105,7 +105,7 @@ namespace Kick.Client.Generated.Public.V1.Channels.Rewards
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Creates a channel reward in the broadcaster&apos;s channel.A maximum of 15 rewards can be created, including both enabled and disabled rewards.
+        /// Creates a channel reward in the broadcaster&apos;s channel.A maximum of 50 rewards can be created, including both enabled and disabled rewards.
         /// </summary>
         /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsPostResponse"/></returns>
         /// <param name="body">The request body</param>
@@ -134,7 +134,7 @@ namespace Kick.Client.Generated.Public.V1.Channels.Rewards
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsPostResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsPostResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Creates a channel reward in the broadcaster&apos;s channel.A maximum of 15 rewards can be created, including both enabled and disabled rewards.
+        /// Creates a channel reward in the broadcaster&apos;s channel.A maximum of 50 rewards can be created, including both enabled and disabled rewards.
         /// </summary>
         /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsResponse"/></returns>
         /// <param name="body">The request body</param>
@@ -164,7 +164,7 @@ namespace Kick.Client.Generated.Public.V1.Channels.Rewards
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Channels.Rewards.RewardsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Get channel rewards for a broadcaster&apos;s channel.Channels may have up to 15 rewards, including both enabled and disabled rewards.
+        /// Get channel rewards for a broadcaster&apos;s channel.Channels may have up to 50 rewards, including both enabled and disabled rewards.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
@@ -183,7 +183,7 @@ namespace Kick.Client.Generated.Public.V1.Channels.Rewards
             return requestInfo;
         }
         /// <summary>
-        /// Creates a channel reward in the broadcaster&apos;s channel.A maximum of 15 rewards can be created, including both enabled and disabled rewards.
+        /// Creates a channel reward in the broadcaster&apos;s channel.A maximum of 50 rewards can be created, including both enabled and disabled rewards.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

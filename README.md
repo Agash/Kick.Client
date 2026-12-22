@@ -88,3 +88,6 @@ dotnet run --project samples/Kick.Client.Sample
 ```bash
 dotnet test Kick.Client.slnx
 ```
+
+`tools/regenerate-client.ps1` (or `.sh`) downloads the published Kick API contract and regenerates
+`Kick.Client.Generated` from it. It needs Node.js.

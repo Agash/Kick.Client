@@ -48,7 +48,7 @@ namespace Kick.Client.Generated.Public.V1.Chat
         {
         }
         /// <summary>
-        /// Post a chat message to a channel as a user or a bot.When sending as a user, the broadcaster_user_id is required. Whereas when sending as a bot, the broadcaster_user_id is not required and is ignored. As a bot, the message will always be sent to the channel attached to your token.
+        /// Post a chat message to a channel as a user or a bot.When sending as a user, the broadcaster_user_id is required. Whereas when sending as a bot, the broadcaster_user_id is not required and is ignored. As a bot, the message will always be sent to the channel attached to your token.The `content` limit is 500 characters, counted as user-perceived characters (grapheme clusters) rather than Unicode code points, so combining marks do not count separately. It must also encode to no more than 2048 bytes in UTF-8.
         /// </summary>
         /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Chat.ChatPostResponse"/></returns>
         /// <param name="body">The request body</param>
@@ -83,7 +83,7 @@ namespace Kick.Client.Generated.Public.V1.Chat
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Chat.ChatPostResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Chat.ChatPostResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Post a chat message to a channel as a user or a bot.When sending as a user, the broadcaster_user_id is required. Whereas when sending as a bot, the broadcaster_user_id is not required and is ignored. As a bot, the message will always be sent to the channel attached to your token.
+        /// Post a chat message to a channel as a user or a bot.When sending as a user, the broadcaster_user_id is required. Whereas when sending as a bot, the broadcaster_user_id is not required and is ignored. As a bot, the message will always be sent to the channel attached to your token.The `content` limit is 500 characters, counted as user-perceived characters (grapheme clusters) rather than Unicode code points, so combining marks do not count separately. It must also encode to no more than 2048 bytes in UTF-8.
         /// </summary>
         /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Chat.ChatResponse"/></returns>
         /// <param name="body">The request body</param>
@@ -119,7 +119,7 @@ namespace Kick.Client.Generated.Public.V1.Chat
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Chat.ChatResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Chat.ChatResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
-        /// Post a chat message to a channel as a user or a bot.When sending as a user, the broadcaster_user_id is required. Whereas when sending as a bot, the broadcaster_user_id is not required and is ignored. As a bot, the message will always be sent to the channel attached to your token.
+        /// Post a chat message to a channel as a user or a bot.When sending as a user, the broadcaster_user_id is required. Whereas when sending as a bot, the broadcaster_user_id is not required and is ignored. As a bot, the message will always be sent to the channel attached to your token.The `content` limit is 500 characters, counted as user-perceived characters (grapheme clusters) rather than Unicode code points, so combining marks do not count separately. It must also encode to no more than 2048 bytes in UTF-8.
         /// </summary>
         /// <returns>A <see cref="RequestInformation"/></returns>
         /// <param name="body">The request body</param>

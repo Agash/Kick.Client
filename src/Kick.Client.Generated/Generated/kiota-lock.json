@@ -1,8 +1,8 @@
 {
-  "descriptionHash": "E8DE13980479298687EAFAD46152968B989582B9F6FB044C6CA58350B81E3DD64F65EFE6A1AE3E7BEEF41922A1F3085D42DB89971190AF7EDF71AF8C694CD0ED",
+  "descriptionHash": "1298DEA69D84894DD01A3BCCB5A3E8AD723D94311A33CED6AE0EAC572BF2E735D704D5B3A5643C3706E8210F0F676FF781DC50FBA1F95481A4EEA958218147E1",
   "descriptionLocation": "../../../openapi/kick-openapi3.yaml",
   "lockFileVersion": "1.0.0",
-  "kiotaVersion": "1.30.0",
+  "kiotaVersion": "1.40.0",
   "clientClassName": "KickApiClient",
   "typeAccessModifier": "Public",
   "clientNamespaceName": "Kick.Client.Generated",
@@ -30,5 +30,6 @@
   ],
   "includePatterns": [],
   "excludePatterns": [],
-  "disabledValidationRules": []
+  "disabledValidationRules": [],
+  "allowedExternalOrigins": []
 }

@@ -23,7 +23,7 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
         /// </summary>
         /// <param name="pathParameters">Path parameters for the request</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SubscriptionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/public/v1/events/subscriptions?id={id}{&broadcaster_user_id*}", pathParameters)
+        public SubscriptionsRequestBuilder(Dictionary<string, object> pathParameters, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/public/v1/events/subscriptions{?broadcaster_user_id*}", pathParameters)
         {
         }
         /// <summary>
@@ -31,7 +31,7 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
         /// </summary>
         /// <param name="rawUrl">The raw URL to use for the request builder.</param>
         /// <param name="requestAdapter">The request adapter to use to execute the requests.</param>
-        public SubscriptionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/public/v1/events/subscriptions?id={id}{&broadcaster_user_id*}", rawUrl)
+        public SubscriptionsRequestBuilder(string rawUrl, IRequestAdapter requestAdapter) : base(requestAdapter, "{+baseurl}/public/v1/events/subscriptions{?broadcaster_user_id*}", rawUrl)
         {
         }
         /// <summary>
@@ -187,7 +187,7 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
         public RequestInformation ToDeleteRequestInformation(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderDeleteQueryParameters>> requestConfiguration = default)
         {
 #endif
-            var requestInfo = new RequestInformation(Method.DELETE, "{+baseurl}/public/v1/events/subscriptions?id={id}", PathParameters);
+            var requestInfo = new RequestInformation(Method.DELETE, "{+baseurl}/public/v1/events/subscriptions{?id*}", PathParameters);
             requestInfo.Configure(requestConfiguration);
             return requestInfo;
         }
@@ -205,7 +205,7 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
         public RequestInformation ToGetRequestInformation(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderGetQueryParameters>> requestConfiguration = default)
         {
 #endif
-            var requestInfo = new RequestInformation(Method.GET, "{+baseurl}/public/v1/events/subscriptions{?broadcaster_user_id*}", PathParameters);
+            var requestInfo = new RequestInformation(Method.GET, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
             requestInfo.Headers.TryAdd("Accept", "application/json");
             return requestInfo;
@@ -226,7 +226,7 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = new RequestInformation(Method.POST, "{+baseurl}/public/v1/events/subscriptions", PathParameters);
+            var requestInfo = new RequestInformation(Method.POST, UrlTemplate, PathParameters);
             requestInfo.Configure(requestConfiguration);
             requestInfo.Headers.TryAdd("Accept", "application/json");
             requestInfo.SetContentFromParsable(RequestAdapter, "application/json", body);

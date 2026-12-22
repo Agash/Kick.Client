@@ -18,6 +18,104 @@ definitions:
     required:
     - ids
     type: object
+  endpoints.AdBreak:
+    properties:
+      ad_break_id:
+        description: Identifies this ad break in ad server requests.
+        example: Xq3LmP9aB2cD
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        format: uuid
+        type: string
+      remaining_ad_breaks:
+        example: 2
+        type: integer
+    type: object
+  endpoints.AdBreakErrorResponse:
+    properties:
+      data:
+        enum:
+        - CHANNEL_IS_NOT_LIVE
+        - CHANNEL_NOT_OPTED_IN
+        - ADS_BLOCKED
+        - ADS_RESTRICTED
+        - AD_BREAK_ACTIVE
+        - MAX_AD_BREAKS_REACHED
+        - AUTO_ADS_ACTIVE
+        example: CHANNEL_IS_NOT_LIVE
+        type: string
+      message:
+        example: Bad request
+        type: string
+    type: object
+  endpoints.AdBreakLimits:
+    properties:
+      max:
+        example: 3
+        type: integer
+      period_seconds:
+        example: 3600
+        type: integer
+    type: object
+  endpoints.AdBreakStatus:
+    properties:
+      ad_breaks:
+        items:
+          $ref: '#/definitions/endpoints.AdBreakStatusItem'
+        type: array
+      ads_blocked:
+        example: false
+        type: boolean
+      auto_ads_active:
+        example: false
+        type: boolean
+      limits:
+        $ref: '#/definitions/endpoints.AdBreakLimits'
+      opted_in:
+        example: true
+        type: boolean
+      remaining_ad_breaks:
+        example: 2
+        type: integer
+    type: object
+  endpoints.AdBreakStatusItem:
+    properties:
+      ad_break_id:
+        description: Identifies this ad break in ad server requests. Missing until
+          the ad break is accepted.
+        example: Xq3LmP9aB2cD
+        type: string
+      break_duration_seconds:
+        example: 30
+        type: integer
+      created_at:
+        example: "2026-01-02T03:04:05Z"
+        type: string
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        format: uuid
+        type: string
+      source:
+        example: public_api
+        type: string
+      status:
+        example: inserted
+        type: string
+    type: object
+  endpoints.AdsEnrollErrorResponse:
+    properties:
+      data:
+        enum:
+        - CHANNEL_NOT_FOUND
+        - CHANNEL_IS_LIVE
+        - CHANNEL_NEVER_STREAMED
+        example: CHANNEL_IS_LIVE
+        type: string
+      message:
+        example: Bad request
+        type: string
+    type: object
   endpoints.CategoryDetail:
     properties:
       id:
@@ -192,6 +290,9 @@ definitions:
     type: object
   endpoints.GetChannel:
     properties:
+      active_gifted_subscribers_count:
+        example: 30
+        type: integer
       active_subscribers_count:
         example: 150
         type: integer
@@ -302,11 +403,101 @@ definitions:
         example: john-doe
         type: string
     type: object
+  endpoints.LivestreamCategory:
+    properties:
+      id:
+        example: 123
+        type: integer
+      name:
+        example: My Stream Category
+        type: string
+      thumbnail:
+        example: https://example.com/thumbnail.jpg
+        type: string
+    required:
+    - id
+    - name
+    - thumbnail
+    type: object
+  endpoints.LivestreamChannel:
+    properties:
+      slug:
+        example: streamer-123
+        type: string
+    required:
+    - slug
+    type: object
   endpoints.LivestreamStats:
     properties:
       total_count:
         example: 100
         type: integer
+    type: object
+  endpoints.LivestreamUser:
+    properties:
+      id:
+        example: 123
+        type: integer
+      profile_picture:
+        example: https://example.com/profile.jpg
+        type: string
+      username:
+        example: streamer_123
+        type: string
+    required:
+    - id
+    - profile_picture
+    - username
+    type: object
+  endpoints.LivestreamV2:
+    properties:
+      broadcaster_user:
+        $ref: '#/definitions/endpoints.LivestreamUser'
+      category:
+        $ref: '#/definitions/endpoints.LivestreamCategory'
+      channel:
+        $ref: '#/definitions/endpoints.LivestreamChannel'
+      has_mature_content:
+        example: true
+        type: boolean
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        format: uuid
+        type: string
+      language_code:
+        example: en
+        type: string
+      started_at:
+        example: "2022-01-15T03:00:00Z"
+        type: string
+      tags:
+        example:
+        - tag1
+        - tag2
+        items:
+          type: string
+        type: array
+      thumbnail:
+        example: https://example.com/thumbnail.jpg
+        type: string
+      title:
+        example: My Stream Title
+        type: string
+      viewer_count:
+        example: 100
+        type: integer
+    required:
+    - broadcaster_user
+    - category
+    - channel
+    - has_mature_content
+    - id
+    - language_code
+    - started_at
+    - tags
+    - thumbnail
+    - title
+    - viewer_count
     type: object
   endpoints.LivestreamWithCategory:
     properties:
@@ -378,11 +569,31 @@ definitions:
     - id
     - title
     type: object
+  endpoints.OAuthErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
   endpoints.PaginatedResponse-endpoints_CategoryWithTags:
     properties:
       data:
         items:
           $ref: '#/definitions/endpoints.CategoryWithTags'
+        type: array
+      message:
+        type: string
+      pagination:
+        $ref: '#/definitions/endpoints.Pagination'
+    required:
+    - data
+    - message
+    - pagination
+    type: object
+  endpoints.PaginatedResponse-endpoints_LivestreamV2:
+    properties:
+      data:
+        items:
+          $ref: '#/definitions/endpoints.LivestreamV2'
         type: array
       message:
         type: string
@@ -464,6 +675,21 @@ definitions:
         example: My first stream
         minLength: 1
         type: string
+    type: object
+  endpoints.PostAdBreakBody:
+    properties:
+      break_duration_seconds:
+        example: 30
+        maximum: 90
+        minimum: 7
+        type: integer
+      id:
+        example: 123e4567-e89b-12d3-a456-426614174000
+        format: uuid
+        type: string
+    required:
+    - break_duration_seconds
+    - id
     type: object
   endpoints.PostChannelRewardsBody:
     properties:
@@ -763,6 +989,11 @@ paths:
       responses:
         "302":
           description: Found
+        "400":
+          description: bad or unregistered redirect_uri, or otherwise invalid authorization
+            request
+          schema:
+            $ref: '#/definitions/endpoints.HTTPError'
         "500":
           description: Internal Server Error
           schema:
@@ -773,16 +1004,19 @@ paths:
   /oauth/revoke:
     post:
       consumes:
-      - application/json
-      description: This endpoint will revoke access for a token.
+      - application/x-www-form-urlencoded
+      description: |-
+        Revokes an access token or a refresh token (RFC 7009). The other token of the same grant is revoked with it.
+        Authenticate the client with HTTP Basic authentication: the client ID is the user name and the client secret is the password.
+        A token that does not exist also returns 200.
       parameters:
       - description: token value
-        in: query
+        in: formData
         name: token
         required: true
         type: string
       - description: access_token, refresh_token
-        in: query
+        in: formData
         name: token_type_hint
         type: string
       produces:
@@ -790,16 +1024,20 @@ paths:
       responses:
         "200":
           description: OK
-          schema:
-            type: string
         "400":
-          description: Bad Request
+          description: invalid_request or unauthorized_client
           schema:
-            type: string
-        "500":
-          description: Internal Server Error
+            $ref: '#/definitions/endpoints.OAuthErrorResponse'
+        "401":
+          description: invalid_client
           schema:
-            type: string
+            $ref: '#/definitions/endpoints.OAuthErrorResponse'
+        "503":
+          description: the token is not revoked, try again
+          schema:
+            $ref: '#/definitions/endpoints.HTTPError'
+      security:
+      - ClientBasicAuth: []
       summary: OAuth Revoke
       tags:
       - oauth
@@ -808,7 +1046,7 @@ paths:
       consumes:
       - application/x-www-form-urlencoded
       description: |-
-        Authorize endpoint for the OAuth 2.1 flow. OAuth endpoint is https://id.kick.com.
+        Token endpoint for the OAuth 2.1 flow. OAuth endpoint is https://id.kick.com.
         POST https://id.kick.com/oauth/token
         ?grant_type=authorization_code
         &client_id=88STyxwAAtoENitgyo19l25v
@@ -824,21 +1062,25 @@ paths:
         &redirect_uri=https://www.client-app.com/oauth/callback
         &refresh_token=KrPx-1uqXmq6haTWG8I8F1VMutnA6AQANY-fB9aBa-j1nXCH
 
-        The response here will be a json object with the access_token, token_type, expires_in, refresh_token, and scope
+        The response here will be a json object with the access_token, token_type, expires_in, refresh_token, refresh_expires_in, and scope
 
         {
         "access_token": "2YotnFZFEjr1zCsicMWpAA",
         "token_type": "Bearer",
-        "expires_in": 3600,
+        "expires_in": 7200,
         "refresh_token": "tGzv3JOkF0XG5Qx2TlKWIA",
+        "refresh_expires_in": 2592000
         }
+
+        expires_in is the access token lifetime in seconds; refresh_expires_in is the refresh token lifetime in seconds.
+        The refresh token uses a sliding window, so refresh_expires_in resets on every successful refresh.
 
         The code parsed here is the code that was generated by the /authorize endpoint redirect
         The client will need to parse the client_secret in this request to identify they are owner of the client
-        as a result of this we can omit the state parameter as it's purpose has been served in the /authorize endpoint
-        The response will be a json object with the access_token, token_type, expires_in, refresh_token, and scope
+        as a result of this we can omit the state parameter as its purpose has been served in the /authorize endpoint
+        The response will be a json object with the access_token, token_type, expires_in, refresh_token, refresh_expires_in, and scope
 
-        This endpoint can also be used to refresh the token, the majoirty of this flow can be skipped when refreshing, and all that will need to be done is
+        This endpoint can also be used to refresh the token, the majority of this flow can be skipped when refreshing, and all that will need to be done is
         the same request with the grant_type=refresh_token and the refresh_token parameter.
       parameters:
       - description: client_credentials,authorization_code,refresh_token
@@ -887,7 +1129,7 @@ paths:
           description: Internal Server Error
           schema:
             type: string
-      summary: Refresh Token endpoint
+      summary: Token endpoint
       tags:
       - oauth
   /oauth/token/introspect:
@@ -922,6 +1164,145 @@ paths:
       summary: Token Introspect
       tags:
       - oauth
+  /public/v1/ads/ad-break:
+    post:
+      description: Creates an ad break on the authenticated broadcaster's channel.
+      parameters:
+      - description: Request body containing the ad break to create
+        in: body
+        name: ad_break
+        required: true
+        schema:
+          $ref: '#/definitions/endpoints.PostAdBreakBody'
+      produces:
+      - application/json
+      responses:
+        "202":
+          description: Accepted
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/endpoints.AdBreak'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/endpoints.AdBreakErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "409":
+          description: Conflict
+          schema:
+            $ref: '#/definitions/endpoints.AdBreakErrorResponse'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/endpoints.AdBreakErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpx.Response'
+      security:
+      - UserAccessToken:
+        - ads:write
+      summary: Create Ad Break
+      tags:
+      - ads
+  /public/v1/ads/ad-break-status:
+    get:
+      description: Gets ad break status for the authenticated broadcaster's channel.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Response'
+            - properties:
+                data:
+                  $ref: '#/definitions/endpoints.AdBreakStatus'
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "429":
+          description: Too Many Requests
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpx.Response'
+      security:
+      - UserAccessToken:
+        - ads:read
+      - UserAccessToken:
+        - ads:write
+      summary: Get Ad Break Status
+      tags:
+      - ads
+  /public/v1/ads/enroll:
+    post:
+      description: Enrolls the authenticated broadcaster's channel in ads.
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/endpoints.AdsEnrollErrorResponse'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "403":
+          description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/endpoints.AdsEnrollErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpx.Response'
+      security:
+      - UserAccessToken:
+        - ads:write
+      summary: Enroll in Ads
+      tags:
+      - ads
   /public/v1/categories:
     get:
       deprecated: true
@@ -1121,7 +1502,7 @@ paths:
     get:
       description: |-
         Get channel rewards for a broadcaster's channel.
-        Channels may have up to 15 rewards, including both enabled and disabled rewards.
+        Channels may have up to 50 rewards, including both enabled and disabled rewards.
       produces:
       - application/json
       responses:
@@ -1155,7 +1536,7 @@ paths:
     post:
       description: |-
         Creates a channel reward in the broadcaster's channel.
-        A maximum of 15 rewards can be created, including both enabled and disabled rewards.
+        A maximum of 50 rewards can be created, including both enabled and disabled rewards.
       parameters:
       - description: Request body containing the reward to create
         in: body
@@ -1442,6 +1823,7 @@ paths:
       description: |-
         Post a chat message to a channel as a user or a bot.
         When sending as a user, the broadcaster_user_id is required. Whereas when sending as a bot, the broadcaster_user_id is not required and is ignored. As a bot, the message will always be sent to the channel attached to your token.
+        The `content` limit is 500 characters, counted as user-perceived characters (grapheme clusters) rather than Unicode code points, so combining marks do not count separately. It must also encode to no more than 2048 bytes in UTF-8.
       parameters:
       - description: Chat message parameters
         in: body
@@ -1709,6 +2091,7 @@ paths:
       - kicks
   /public/v1/livestreams:
     get:
+      deprecated: true
       description: Get Livestreams based on broadcaster_user_id, category_id, language,
         limit, and sort.
       parameters:
@@ -1769,6 +2152,10 @@ paths:
             $ref: '#/definitions/httpx.Response'
         "403":
           description: Forbidden
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "404":
+          description: Not Found
           schema:
             $ref: '#/definitions/httpx.Response'
         "500":
@@ -2011,6 +2398,51 @@ paths:
       summary: Get Users
       tags:
       - users
+  /public/v1/users/livestreams:
+    get:
+      description: Gets the active livestreams for the given user IDs.
+      parameters:
+      - collectionFormat: multi
+        description: Broadcaster User IDs. A maximum of 100 user IDs can be provided.
+        in: query
+        items:
+          format: int64
+          type: integer
+        name: user_id
+        required: true
+        type: array
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            allOf:
+            - $ref: '#/definitions/httpx.Response'
+            - properties:
+                data:
+                  items:
+                    $ref: '#/definitions/endpoints.LivestreamV2'
+                  type: array
+              type: object
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/httpx.Response'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/httpx.Response'
+      security:
+      - UserAccessToken: []
+      - AppAccessToken: []
+      summary: Get Livestreams for Users
+      tags:
+      - livestreams
   /public/v2/categories:
     get:
       description: Get Categories based on the cursor, limit, names, and tags; or
@@ -2081,6 +2513,66 @@ paths:
       summary: Get Categories
       tags:
       - categories
+  /public/v2/livestreams:
+    get:
+      description: |-
+        Get active livestreams. Supports cursor pagination.
+        Livestreams are sorted from oldest to newest.
+      parameters:
+      - collectionFormat: multi
+        description: Filter for livestreams in a specific category. A maximum of 25
+          category IDs can be provided.
+        in: query
+        items:
+          format: int64
+          type: integer
+        name: category_id
+        type: array
+      - collectionFormat: multi
+        description: Filter for livestreams in a specific language. Language code
+          must be a valid BCP 47 language tag. A maximum of 25 languages can be provided.
+        in: query
+        items:
+          type: string
+        name: language_code
+        type: array
+      - default: 100
+        description: Limit the number of results per page
+        format: int32
+        in: query
+        maximum: 1000
+        minimum: 1
+        name: limit
+        type: integer
+      - description: Pagination cursor
+        in: query
+        name: cursor
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/endpoints.PaginatedResponse-endpoints_LivestreamV2'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/endpoints.SwagPaginatedErrResp'
+        "401":
+          description: Unauthorized
+          schema:
+            $ref: '#/definitions/endpoints.SwagPaginatedErrResp'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/endpoints.SwagPaginatedErrResp'
+      security:
+      - UserAccessToken: []
+      - AppAccessToken: []
+      summary: Get Livestreams
+      tags:
+      - livestreams
 schemes:
 - https
 securityDefinitions:
@@ -2090,12 +2582,16 @@ securityDefinitions:
     flow: application
     tokenUrl: https://id.kick.com/oauth/token
     type: oauth2
+  ClientBasicAuth:
+    type: basic
   UserAccessToken:
     authorizationUrl: https://id.kick.com/oauth/authorize
     description: User Access Token for the KICK Developer Public API. Uses the OAuth
       2.0 Authorization Code Grant Flow (with PKCE).
     flow: accessCode
     scopes:
+      ads:read: View ads settings and ad breaks for a channel
+      ads:write: Manage ads settings and ad breaks for a channel
       channel:read: View channel information in Kick including channel description,
         category, etc.
       channel:rewards:read: Read Channel points rewards information on a channel

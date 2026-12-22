@@ -1,27 +1,30 @@
 #!/usr/bin/env pwsh
-# Regenerates Kick.Client.Generated from the local OpenAPI spec.
-# Prerequisites:
-#   npm install -g swagger2openapi
-#   dotnet tool install -g Microsoft.OpenApi.Kiota
+# Downloads the published Kick API contract and regenerates Kick.Client.Generated from it.
+# Needs Node.js (npx) and the repository's .NET tools (dotnet tool restore).
+# -Offline generates from the contract already in openapi/.
+param([switch]$Offline)
 
-param(
-    [string]$SpecPath = "$PSScriptRoot/../openapi/kick-swagger.yaml",
-    [string]$OutputDir = "$PSScriptRoot/../src/Kick.Client.Generated/Generated"
-)
+$ErrorActionPreference = 'Stop'
+$PSNativeCommandUseErrorActionPreference = $true
+Push-Location "$PSScriptRoot/.."
+try {
+    if (-not $Offline) {
+        Invoke-WebRequest https://api.kick.com/swagger/doc.yaml -OutFile openapi/kick-swagger.yaml
+    }
 
-$SpecPath = Resolve-Path $SpecPath
-$OpenApiPath = [System.IO.Path]::ChangeExtension($SpecPath, ".openapi3.yaml")
+    # Kiota reads Swagger 2.0 too, but then asks for application/octet-stream on operations without a response body.
+    npx --yes swagger2openapi@7.0.8 openapi/kick-swagger.yaml --outfile openapi/kick-openapi3.yaml --yaml
 
-Write-Host "Converting Swagger 2.0 to OpenAPI 3.0..." -ForegroundColor Cyan
-swagger2openapi $SpecPath --outfile $OpenApiPath --yaml
-
-Write-Host "Running Kiota code generation..." -ForegroundColor Cyan
-kiota generate `
-    --language csharp `
-    --openapi $OpenApiPath `
-    --class-name KickApiClient `
-    --namespace-name "Kick.Client.Generated" `
-    --output $OutputDir `
-    --clean-output
-
-Write-Host "Done. Review changes in $OutputDir" -ForegroundColor Green
+    dotnet tool restore
+    dotnet kiota generate `
+        --language csharp `
+        --openapi openapi/kick-openapi3.yaml `
+        --class-name KickApiClient `
+        --namespace-name Kick.Client.Generated `
+        --output src/Kick.Client.Generated/Generated `
+        --clean-output
+    Remove-Item src/Kick.Client.Generated/Generated/.kiota.log -ErrorAction Ignore
+}
+finally {
+    Pop-Location
+}

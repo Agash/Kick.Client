@@ -16,6 +16,7 @@ namespace Kick.Client.Generated.Public.V1.Token
     public partial class TokenRequestBuilder : BaseRequestBuilder
     {
         /// <summary>The introspect property</summary>
+        [Obsolete("")]
         public global::Kick.Client.Generated.Public.V1.Token.Introspect.IntrospectRequestBuilder Introspect
         {
             get => new global::Kick.Client.Generated.Public.V1.Token.Introspect.IntrospectRequestBuilder(PathParameters, RequestAdapter);

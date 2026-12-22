@@ -1,23 +1,25 @@
 #!/usr/bin/env bash
-# Regenerates Kick.Client.Generated from the local OpenAPI spec.
-# Prerequisites: npm install -g swagger2openapi && dotnet tool install -g Microsoft.OpenApi.Kiota
+# Downloads the published Kick API contract and regenerates Kick.Client.Generated from it.
+# Needs Node.js (npx) and the repository's .NET tools (dotnet tool restore).
+# --offline generates from the contract already in openapi/.
 
 set -euo pipefail
-SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-SPEC_PATH="${1:-$SCRIPT_DIR/../openapi/kick-swagger.yaml}"
-OPENAPI_PATH="${SPEC_PATH%.yaml}.openapi3.yaml"
-OUTPUT_DIR="$SCRIPT_DIR/../src/Kick.Client.Generated/Generated"
+cd "$(dirname "${BASH_SOURCE[0]}")/.."
 
-echo "Converting Swagger 2.0 → OpenAPI 3.0..."
-swagger2openapi "$SPEC_PATH" --outfile "$OPENAPI_PATH" --yaml
+if [[ "${1:-}" != "--offline" ]]; then
+    curl --fail --silent --show-error --location \
+        --output openapi/kick-swagger.yaml https://api.kick.com/swagger/doc.yaml
+fi
 
-echo "Running Kiota code generation..."
-kiota generate \
+# Kiota reads Swagger 2.0 too, but then asks for application/octet-stream on operations without a response body.
+npx --yes swagger2openapi@7.0.8 openapi/kick-swagger.yaml --outfile openapi/kick-openapi3.yaml --yaml
+
+dotnet tool restore
+dotnet kiota generate \
     --language csharp \
-    --openapi "$OPENAPI_PATH" \
+    --openapi openapi/kick-openapi3.yaml \
     --class-name KickApiClient \
-    --namespace-name "Kick.Client.Generated" \
-    --output "$OUTPUT_DIR" \
+    --namespace-name Kick.Client.Generated \
+    --output src/Kick.Client.Generated/Generated \
     --clean-output
-
-echo "Done. Review changes in $OUTPUT_DIR"
+rm -f src/Kick.Client.Generated/Generated/.kiota.log

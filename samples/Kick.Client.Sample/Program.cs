@@ -52,17 +52,14 @@ internal static class SampleApplication
                 .AllowEmpty()
                 .Secret(' ')
         );
-        string broadcasterId = AnsiConsole.Ask<string>("Broadcaster user ID:");
+        int broadcasterId = AnsiConsole.Ask<int>("Broadcaster user ID:");
 
         ConcurrentQueue<(DateTimeOffset At, string Type, string Summary)> events = new();
 
         // ── Build ASP.NET Core host ────────────────────────────────────────
         WebApplicationBuilder builder = WebApplication.CreateBuilder();
         builder.WebHost.UseUrls($"http://127.0.0.1:{localPort}");
-        builder.Services.AddKickClient(
-            options: new() { ApiBaseUrl = "https://api.kick.com" },
-            webhookOptions: new KickWebhookOptions()
-        );
+        builder.Services.AddKickClient();
 
         WebApplication app = builder.Build();
         app.MapGet("/", () => "Kick.Client.Sample is running.");
@@ -120,6 +117,11 @@ internal static class SampleApplication
         string webhookUrl = $"{publicUrl.TrimEnd('/')}{webhookPath}";
         AnsiConsole.MarkupLine($"[green]Tunnel ready:[/] {publicUrl}");
         AnsiConsole.MarkupLine($"[bold]Webhook URL:[/] {webhookUrl}");
+        _ = AnsiConsole.Prompt(
+            new TextPrompt<string>(
+                "Enable webhooks in the app's settings on kick.com, enter this URL there and press Enter:"
+            ).AllowEmpty()
+        );
 
         // ── OAuth 2.1 PKCE ─────────────────────────────────────────────────
         KickOAuthOptions oauthOptions = new()
@@ -158,21 +160,15 @@ internal static class SampleApplication
 
         // ── Subscribe to all webhook event types ───────────────────────────
         AnsiConsole.MarkupLine("[cyan]Subscribing to Kick webhook events...[/]");
-        using HttpClient apiClient = new() { BaseAddress = new Uri("https://api.kick.com") };
-        apiClient.DefaultRequestHeaders.Authorization =
-            new System.Net.Http.Headers.AuthenticationHeaderValue(
-                "Bearer",
-                await oauthClient.GetAccessTokenAsync(ct).ConfigureAwait(false)
-            );
-
-        KickSubscriptionClient subClient = new(apiClient);
+        using HttpClient apiHttp = new();
+        KickSubscriptionClient subClient = new(KickApiClientFactory.Create(apiHttp, oauthClient));
         IReadOnlyList<KickSubscriptionResult> subResults = await subClient
-            .SubscribeAllAsync(broadcasterId, webhookUrl, ct)
+            .EnsureSubscribedAsync(KickEventTypes.All, broadcasterId, ct)
             .ConfigureAwait(false);
 
         foreach (KickSubscriptionResult r in subResults)
         {
-            string status = r.IsSuccess ? "[green]OK[/]" : $"[red]FAIL ({r.StatusCode})[/]";
+            string status = r.IsSuccess ? "[green]OK[/]" : $"[red]{Markup.Escape(r.Error!)}[/]";
             AnsiConsole.MarkupLine($"  {r.EventType}: {status}");
         }
 
@@ -197,7 +193,10 @@ internal static class SampleApplication
         // ── Cleanup ────────────────────────────────────────────────────────
         AnsiConsole.MarkupLine("[yellow]Unsubscribing...[/]");
         await subClient
-            .UnsubscribeAllAsync(broadcasterId, CancellationToken.None)
+            .UnsubscribeAsync(
+                [.. subResults.Select(static r => r.SubscriptionId).OfType<string>()],
+                CancellationToken.None
+            )
             .ConfigureAwait(false);
         await session.StopAsync(CancellationToken.None).ConfigureAwait(false);
         await app.StopAsync(CancellationToken.None).ConfigureAwait(false);

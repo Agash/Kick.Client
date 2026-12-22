@@ -1,8 +1,10 @@
+using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
 using System.Text.Json;
 using Agash.Webhook.Abstractions;
 using Kick.Client.Serialization;
+using Microsoft.Kiota.Abstractions;
 
 namespace Kick.Client.Webhooks;
 
@@ -13,17 +15,19 @@ namespace Kick.Client.Webhooks;
 /// </summary>
 public sealed class KickWebhookHandler : IWebhookHandler<KickWebhookEvent>
 {
+    private readonly KickPublicKeyProvider _publicKeys;
     private readonly KickWebhookOptions _defaultOptions;
 
-    /// <summary>
-    /// Initializes a new <see cref="KickWebhookHandler"/> with optional default options.
-    /// </summary>
-    /// <param name="defaultOptions">
-    /// Default validation options. If <see langword="null"/>, a <see cref="KickWebhookOptions"/>
-    /// instance with its default values is used.
-    /// </param>
-    public KickWebhookHandler(KickWebhookOptions? defaultOptions = null)
+    /// <summary>Initializes a new instance of the <see cref="KickWebhookHandler"/> class.</summary>
+    /// <param name="publicKeys">The key signatures are verified with.</param>
+    /// <param name="defaultOptions">Validation options. Null uses the defaults.</param>
+    public KickWebhookHandler(
+        KickPublicKeyProvider publicKeys,
+        KickWebhookOptions? defaultOptions = null
+    )
     {
+        ArgumentNullException.ThrowIfNull(publicKeys);
+        _publicKeys = publicKeys;
         _defaultOptions = defaultOptions ?? new KickWebhookOptions();
     }
 
@@ -34,12 +38,7 @@ public sealed class KickWebhookHandler : IWebhookHandler<KickWebhookEvent>
     ) => HandleAsync(request, _defaultOptions, cancellationToken);
 
     /// <summary>Handles the webhook with an explicit <paramref name="options"/> override.</summary>
-    [System.Diagnostics.CodeAnalysis.SuppressMessage(
-        "Performance",
-        "CA1822:Mark members as static",
-        Justification = "Public instance API; resolved from DI as an instance."
-    )]
-    public Task<WebhookHandleResult<KickWebhookEvent>> HandleAsync(
+    public async Task<WebhookHandleResult<KickWebhookEvent>> HandleAsync(
         WebhookRequest request,
         KickWebhookOptions options,
         CancellationToken cancellationToken = default
@@ -50,195 +49,215 @@ public sealed class KickWebhookHandler : IWebhookHandler<KickWebhookEvent>
         cancellationToken.ThrowIfCancellationRequested();
 
         string? messageId = request.GetFirstHeaderValue(KickWebhookHeaders.MessageId);
-        string? subscriptionId = request.GetFirstHeaderValue(KickWebhookHeaders.SubscriptionId);
-        string? signature = request.GetFirstHeaderValue(KickWebhookHeaders.Signature);
         string? timestamp = request.GetFirstHeaderValue(KickWebhookHeaders.MessageTimestamp);
         string? eventType = request.GetFirstHeaderValue(KickWebhookHeaders.EventType);
-        string? eventVersion = request.GetFirstHeaderValue(KickWebhookHeaders.EventVersion);
-
         if (
             string.IsNullOrEmpty(messageId)
             || string.IsNullOrEmpty(timestamp)
             || string.IsNullOrEmpty(eventType)
         )
         {
-            return Task.FromResult(
-                new WebhookHandleResult<KickWebhookEvent>
-                {
-                    Response = WebhookResponse.PlainText(
-                        400,
-                        "Missing required Kick-Event-* headers."
-                    ),
-                    IsAuthenticated = false,
-                    IsKnownEvent = false,
-                    FailureReason = "Missing required Kick-Event-* headers.",
-                }
-            );
+            return Rejected(400, "Missing required Kick-Event-* headers.");
+        }
+
+        if (
+            !DateTimeOffset.TryParse(
+                timestamp,
+                CultureInfo.InvariantCulture,
+                DateTimeStyles.RoundtripKind,
+                out DateTimeOffset sentAt
+            )
+        )
+        {
+            return Rejected(400, "Kick-Event-Message-Timestamp is not a date and time.");
         }
 
         if (options.RequireValidSignature)
         {
+            string? signature = request.GetFirstHeaderValue(KickWebhookHeaders.Signature);
             if (string.IsNullOrEmpty(signature))
             {
-                return Task.FromResult(
-                    new WebhookHandleResult<KickWebhookEvent>
-                    {
-                        Response = WebhookResponse.Empty(401),
-                        IsAuthenticated = false,
-                        IsKnownEvent = false,
-                        FailureReason = "Missing Kick-Event-Signature header.",
-                    }
-                );
+                return Rejected(401, "Missing Kick-Event-Signature header.");
             }
 
-            if (
-                !VerifySignature(
-                    request.Body,
-                    messageId,
-                    timestamp,
-                    signature,
-                    options.PublicKeyPem
-                )
-            )
+            try
             {
-                return Task.FromResult(
-                    new WebhookHandleResult<KickWebhookEvent>
-                    {
-                        Response = WebhookResponse.Empty(401),
-                        IsAuthenticated = false,
-                        IsKnownEvent = false,
-                        FailureReason = "Kick-Event-Signature verification failed.",
-                    }
-                );
+                if (
+                    !await VerifyAsync(
+                            request.Body,
+                            $"{messageId}.{timestamp}.",
+                            signature,
+                            options.PublicKeyPem,
+                            cancellationToken
+                        )
+                        .ConfigureAwait(false)
+                )
+                {
+                    return Rejected(401, "Kick-Event-Signature verification failed.");
+                }
+            }
+            catch (Exception ex)
+                when (ex
+                        is HttpRequestException
+                            or ApiException
+                            or InvalidOperationException
+                            or JsonException
+                    || (
+                        ex is OperationCanceledException
+                        && !cancellationToken.IsCancellationRequested
+                    )
+                )
+            {
+                // Without the key the request is neither proven nor disproven; an error status lets Kick send it again.
+                return Rejected(503, $"Kick's public key could not be read: {ex.Message}");
             }
         }
 
-        if (!DateTimeOffset.TryParse(timestamp, out DateTimeOffset parsedTimestamp))
+        object? payload;
+        try
         {
-            parsedTimestamp = DateTimeOffset.UtcNow;
+            payload = DeserializePayload(eventType, request.Body);
         }
-
-        object? payload = DeserializePayload(eventType, request.Body);
-        if (payload is null)
+        catch (JsonException ex)
         {
-            return Task.FromResult(
-                new WebhookHandleResult<KickWebhookEvent>
-                {
-                    Response = WebhookResponse.Empty(200),
-                    IsAuthenticated = true,
-                    IsKnownEvent = false,
-                }
-            );
-        }
-
-        KickWebhookEvent evt = new()
-        {
-            MessageId = messageId,
-            SubscriptionId = subscriptionId ?? string.Empty,
-            EventType = eventType,
-            EventVersion = eventVersion ?? "1",
-            MessageTimestamp = parsedTimestamp,
-            RawBody = request.Body,
-            Payload = payload,
-        };
-
-        return Task.FromResult(
-            new WebhookHandleResult<KickWebhookEvent>
+            return new WebhookHandleResult<KickWebhookEvent>
             {
                 Response = WebhookResponse.Empty(200),
                 IsAuthenticated = true,
                 IsKnownEvent = true,
-                Event = evt,
+                FailureReason = $"The payload of '{eventType}' could not be read: {ex.Message}",
+            };
+        }
+
+        return payload is null
+            ? new WebhookHandleResult<KickWebhookEvent>
+            {
+                Response = WebhookResponse.Empty(200),
+                IsAuthenticated = true,
+                IsKnownEvent = false,
+                FailureReason = $"The event type '{eventType}' is not known.",
             }
-        );
+            : new WebhookHandleResult<KickWebhookEvent>
+            {
+                Response = WebhookResponse.Empty(200),
+                IsAuthenticated = true,
+                IsKnownEvent = true,
+                Event = new KickWebhookEvent
+                {
+                    MessageId = messageId,
+                    SubscriptionId = request.GetFirstHeaderValue(KickWebhookHeaders.SubscriptionId)
+                        ?? string.Empty,
+                    EventType = eventType,
+                    EventVersion = request.GetFirstHeaderValue(KickWebhookHeaders.EventVersion)
+                        ?? "1",
+                    MessageTimestamp = sentAt,
+                    RawBody = request.Body,
+                    Payload = payload,
+                },
+            };
     }
 
-    private static bool VerifySignature(
+    private static WebhookHandleResult<KickWebhookEvent> Rejected(int statusCode, string reason) =>
+        new()
+        {
+            Response = WebhookResponse.PlainText(statusCode, reason),
+            IsAuthenticated = false,
+            IsKnownEvent = false,
+            FailureReason = reason,
+        };
+
+    private async Task<bool> VerifyAsync(
         byte[] body,
-        string messageId,
-        string timestamp,
+        string prefix,
         string signatureHeader,
-        string? publicKeyPem
+        string? fixedKey,
+        CancellationToken ct
     )
     {
-        if (string.IsNullOrEmpty(publicKeyPem))
+        byte[] signature = new byte[signatureHeader.Length];
+        if (!Convert.TryFromBase64String(signatureHeader, signature, out int length))
         {
             return false;
         }
 
+        // Signed content: "{messageId}.{timestamp}.{raw body}"
+        byte[] signedContent = [.. Encoding.UTF8.GetBytes(prefix), .. body];
+        signature = signature[..length];
+        if (fixedKey is not null)
+        {
+            return Verify(signedContent, signature, fixedKey);
+        }
+
+        string key = await _publicKeys.GetAsync(ct).ConfigureAwait(false);
+        if (Verify(signedContent, signature, key))
+        {
+            return true;
+        }
+
+        string current = await _publicKeys.GetAfterAsync(key, ct).ConfigureAwait(false);
+        return !string.Equals(current, key, StringComparison.Ordinal)
+            && Verify(signedContent, signature, current);
+    }
+
+    private static bool Verify(byte[] signedContent, byte[] signature, string publicKeyPem)
+    {
+        using var rsa = RSA.Create();
         try
         {
-            // Signature input: "{messageId}.{timestamp}.{rawBody}"
-            byte[] signatureInput = Encoding.UTF8.GetBytes(
-                $"{messageId}.{timestamp}.{Encoding.UTF8.GetString(body)}"
-            );
-            byte[] signatureBytes = Convert.FromBase64String(signatureHeader);
-
-            using var rsa = RSA.Create();
             rsa.ImportFromPem(publicKeyPem);
-            byte[] hash = SHA256.HashData(signatureInput);
-            return rsa.VerifyHash(
-                hash,
-                signatureBytes,
-                HashAlgorithmName.SHA256,
-                RSASignaturePadding.Pkcs1
-            );
         }
-        catch
+        catch (ArgumentException ex)
         {
-            return false;
+            throw new InvalidOperationException("The public key is not a PEM key.", ex);
         }
+
+        return rsa.VerifyData(
+            signedContent,
+            signature,
+            HashAlgorithmName.SHA256,
+            RSASignaturePadding.Pkcs1
+        );
     }
 
     private static object? DeserializePayload(string eventType, byte[] body)
     {
-        try
+        return eventType switch
         {
-            return eventType switch
-            {
-                KickEventTypes.ChatMessageSent => JsonSerializer.Deserialize(
-                    body,
-                    KickJsonContext.Default.KickChatMessagePayload
-                ),
-                KickEventTypes.ChannelFollowed => JsonSerializer.Deserialize(
-                    body,
-                    KickJsonContext.Default.KickChannelFollowedPayload
-                ),
-                KickEventTypes.SubscriptionNew or KickEventTypes.SubscriptionRenewal =>
-                    JsonSerializer.Deserialize(
-                        body,
-                        KickJsonContext.Default.KickSubscriptionPayload
-                    ),
-                KickEventTypes.SubscriptionGifts => JsonSerializer.Deserialize(
-                    body,
-                    KickJsonContext.Default.KickSubscriptionGiftsPayload
-                ),
-                KickEventTypes.RewardRedemptionUpdated => JsonSerializer.Deserialize(
-                    body,
-                    KickJsonContext.Default.KickRewardRedemptionPayload
-                ),
-                KickEventTypes.LivestreamStatusUpdated => JsonSerializer.Deserialize(
-                    body,
-                    KickJsonContext.Default.KickLivestreamStatusPayload
-                ),
-                KickEventTypes.LivestreamMetadataUpdated => JsonSerializer.Deserialize(
-                    body,
-                    KickJsonContext.Default.KickLivestreamMetadataPayload
-                ),
-                KickEventTypes.ModerationBanned => JsonSerializer.Deserialize(
-                    body,
-                    KickJsonContext.Default.KickModerationBannedPayload
-                ),
-                KickEventTypes.KicksGifted => JsonSerializer.Deserialize(
-                    body,
-                    KickJsonContext.Default.KickKicksGiftedPayload
-                ),
-                _ => null,
-            };
-        }
-        catch
-        {
-            return null;
-        }
+            KickEventTypes.ChatMessageSent => JsonSerializer.Deserialize(
+                body,
+                KickJsonContext.Default.KickChatMessagePayload
+            ),
+            KickEventTypes.ChannelFollowed => JsonSerializer.Deserialize(
+                body,
+                KickJsonContext.Default.KickChannelFollowedPayload
+            ),
+            KickEventTypes.SubscriptionNew or KickEventTypes.SubscriptionRenewal =>
+                JsonSerializer.Deserialize(body, KickJsonContext.Default.KickSubscriptionPayload),
+            KickEventTypes.SubscriptionGifts => JsonSerializer.Deserialize(
+                body,
+                KickJsonContext.Default.KickSubscriptionGiftsPayload
+            ),
+            KickEventTypes.RewardRedemptionUpdated => JsonSerializer.Deserialize(
+                body,
+                KickJsonContext.Default.KickRewardRedemptionPayload
+            ),
+            KickEventTypes.LivestreamStatusUpdated => JsonSerializer.Deserialize(
+                body,
+                KickJsonContext.Default.KickLivestreamStatusPayload
+            ),
+            KickEventTypes.LivestreamMetadataUpdated => JsonSerializer.Deserialize(
+                body,
+                KickJsonContext.Default.KickLivestreamMetadataPayload
+            ),
+            KickEventTypes.ModerationBanned => JsonSerializer.Deserialize(
+                body,
+                KickJsonContext.Default.KickModerationBannedPayload
+            ),
+            KickEventTypes.KicksGifted => JsonSerializer.Deserialize(
+                body,
+                KickJsonContext.Default.KickKicksGiftedPayload
+            ),
+            _ => null,
+        };
     }
 }

@@ -75,6 +75,22 @@ app.MapKickWebhook(
 await app.RunAsync();
 ```
 
+Kick rotates the key it signs webhooks with; the handler reads the current one from Kick.
+
+## Subscribe to events
+
+Kick sends every event to the webhook URL in the app's settings on kick.com, so enter the public address of your
+endpoint there first. Then subscribe with the signed-in user's token:
+
+```csharp
+using HttpClient http = new();
+KickSubscriptionClient subscriptions = new(KickApiClientFactory.Create(http, oauthClient));
+IReadOnlyList<KickSubscriptionResult> results =
+    await subscriptions.EnsureSubscribedAsync(KickEventTypes.All, broadcasterUserId);
+```
+
+Pass `tokenRefreshed` to `KickOAuthClient` to store each refreshed token: Kick issues a new refresh token every time.
+
 ## Sample
 
 Run the interactive sample to host a webhook endpoint, expose it through Azure Dev Tunnels, complete PKCE auth, and subscribe to Kick webhook events:

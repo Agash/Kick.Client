@@ -16,7 +16,6 @@ namespace Kick.Client.Serialization;
 /// </remarks>
 [JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
 [JsonSerializable(typeof(KickTokenResponse))]
-[JsonSerializable(typeof(KickSubscriptionRequest))]
 [JsonSerializable(typeof(KickChatMessagePayload))]
 [JsonSerializable(typeof(KickChannelFollowedPayload))]
 [JsonSerializable(typeof(KickSubscriptionPayload))]

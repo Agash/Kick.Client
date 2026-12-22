@@ -87,6 +87,41 @@ public sealed class KickOAuthClientTests
         Assert.AreEqual(FixedClock.Now.AddDays(30), token.RefreshExpiresAtUtc);
     }
 
+    [TestMethod]
+    public async Task GetAccessTokenAsync_ConcurrentCallers_RefreshOnceAndStoreTheToken()
+    {
+        using RecordingHandler handler = new(HttpStatusCode.OK, TokenJson);
+        List<string?> stored = [];
+        using KickOAuthClient client = new(
+            new HttpClient(handler, disposeHandler: false),
+            new KickOAuthOptions { ClientId = "client", RedirectUri = "http://localhost/" },
+            timeProvider: new FixedClock(),
+            tokenRefreshed: async (token, _) =>
+            {
+                await Task.Yield();
+                stored.Add(token.RefreshToken);
+            }
+        );
+        client.SetToken(
+            new KickTokenResponse
+            {
+                AccessToken = "old",
+                RefreshToken = "old-refresh",
+                ExpiresAtUtc = FixedClock.Now,
+            }
+        );
+
+        string[] tokens = await Task.WhenAll(
+            Enumerable
+                .Range(0, 4)
+                .Select(_ => client.GetAccessTokenAsync(TestContext.CancellationToken).AsTask())
+        );
+
+        Assert.IsTrue(tokens.All(static token => token == "access"));
+        Assert.AreEqual(1, handler.Count);
+        CollectionAssert.AreEqual((string[])["refresh"], stored);
+    }
+
     private static KickOAuthClient Create(HttpMessageHandler handler, string? secret = "secret") =>
         new(
             new HttpClient(handler, disposeHandler: false),
@@ -120,6 +155,7 @@ public sealed class KickOAuthClientTests
     private sealed class RecordingHandler(HttpStatusCode status, string body = "")
         : HttpMessageHandler
     {
+        public int Count { get; private set; }
         public HttpMethod? Method { get; private set; }
         public string? Url { get; private set; }
         public string? Authorization { get; private set; }
@@ -130,6 +166,7 @@ public sealed class KickOAuthClientTests
             CancellationToken cancellationToken
         )
         {
+            Count++;
             Method = request.Method;
             Url = request.RequestUri?.ToString();
             Authorization = request.Headers.Authorization?.ToString();

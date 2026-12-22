@@ -13,6 +13,8 @@ public sealed class KickOAuthClient : IDisposable
     private readonly KickOAuthOptions _options;
     private readonly string _oAuthBaseUrl;
     private readonly TimeProvider _timeProvider;
+    private readonly Func<KickTokenResponse, CancellationToken, Task>? _tokenRefreshed;
+    private readonly SemaphoreSlim _refreshGate = new(1, 1);
     private KickTokenResponse? _currentToken;
 
     /// <summary>
@@ -22,11 +24,16 @@ public sealed class KickOAuthClient : IDisposable
     /// <param name="options">OAuth configuration (client ID, redirect URI, scopes).</param>
     /// <param name="oAuthBaseUrl">Base URL of the Kick identity server. Defaults to <c>https://id.kick.com</c>.</param>
     /// <param name="timeProvider">The clock token lifetimes are measured with. Defaults to the system clock.</param>
+    /// <param name="tokenRefreshed">
+    /// Stores a refreshed token before it is used. Kick issues a new refresh token each time, so without this the
+    /// stored one stops working.
+    /// </param>
     public KickOAuthClient(
         HttpClient http,
         KickOAuthOptions options,
-        string oAuthBaseUrl = "https://id.kick.com",
-        TimeProvider? timeProvider = null
+        string oAuthBaseUrl = KickClientOptions.DefaultOAuthBaseUrl,
+        TimeProvider? timeProvider = null,
+        Func<KickTokenResponse, CancellationToken, Task>? tokenRefreshed = null
     )
     {
         ArgumentNullException.ThrowIfNull(http);
@@ -35,28 +42,47 @@ public sealed class KickOAuthClient : IDisposable
         _options = options;
         _oAuthBaseUrl = oAuthBaseUrl.TrimEnd('/');
         _timeProvider = timeProvider ?? TimeProvider.System;
+        _tokenRefreshed = tokenRefreshed;
     }
 
     /// <summary>Returns the current access token, refreshing automatically if close to expiry.</summary>
     public async ValueTask<string> GetAccessTokenAsync(CancellationToken ct = default)
     {
-        if (
-            _currentToken is not null
-            && _currentToken.ExpiresAtUtc > _timeProvider.GetUtcNow().AddMinutes(2)
-        )
+        if (UsableToken() is { } usable)
         {
-            return _currentToken.AccessToken;
+            return usable;
         }
 
-        if (_currentToken?.RefreshToken is string refreshToken)
+        // One refresh at a time: Kick replaces the refresh token, so a second request with the old one fails.
+        await _refreshGate.WaitAsync(ct).ConfigureAwait(false);
+        try
         {
-            _currentToken = await RefreshTokenAsync(refreshToken, ct).ConfigureAwait(false);
-            return _currentToken.AccessToken;
-        }
+            if (UsableToken() is { } refreshed)
+            {
+                return refreshed;
+            }
 
-        throw new InvalidOperationException(
-            "No valid token available. Call ExchangeCodeAsync first."
-        );
+            if (_currentToken?.RefreshToken is not { } refreshToken)
+            {
+                throw new InvalidOperationException(
+                    "No valid token available. Call ExchangeCodeAsync first."
+                );
+            }
+
+            KickTokenResponse token = await RefreshTokenAsync(refreshToken, ct)
+                .ConfigureAwait(false);
+            _currentToken = token;
+            if (_tokenRefreshed is not null)
+            {
+                await _tokenRefreshed(token, ct).ConfigureAwait(false);
+            }
+
+            return token.AccessToken;
+        }
+        finally
+        {
+            _ = _refreshGate.Release();
+        }
     }
 
     /// <summary>
@@ -156,6 +182,11 @@ public sealed class KickOAuthClient : IDisposable
         }
     }
 
+    private string? UsableToken() =>
+        _currentToken is { } token && token.ExpiresAtUtc > _timeProvider.GetUtcNow().AddMinutes(2)
+            ? token.AccessToken
+            : null;
+
     private async Task<KickTokenResponse> RefreshTokenAsync(
         string refreshToken,
         CancellationToken ct
@@ -200,5 +231,9 @@ public sealed class KickOAuthClient : IDisposable
     }
 
     /// <inheritdoc/>
-    public void Dispose() => _http.Dispose();
+    public void Dispose()
+    {
+        _http.Dispose();
+        _refreshGate.Dispose();
+    }
 }

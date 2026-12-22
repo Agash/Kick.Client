@@ -131,6 +131,21 @@ public static class KickEventTypes
 
     /// <summary>Fired when KICKs (platform currency) are gifted in a channel (<c>kicks.gifted</c>).</summary>
     public const string KicksGifted = "kicks.gifted";
+
+    /// <summary>Every event type, for subscribing to all of them.</summary>
+    public static IReadOnlyList<string> All { get; } =
+    [
+        ChatMessageSent,
+        ChannelFollowed,
+        SubscriptionNew,
+        SubscriptionRenewal,
+        SubscriptionGifts,
+        RewardRedemptionUpdated,
+        LivestreamStatusUpdated,
+        LivestreamMetadataUpdated,
+        ModerationBanned,
+        KicksGifted,
+    ];
 }
 
 // ─── Payload types ───────────────────────────────────────────────────────────
@@ -202,7 +217,7 @@ public sealed class KickEmotePosition
     [JsonPropertyName("s")]
     public int Start { get; init; }
 
-    /// <summary>Zero-based end character index (exclusive) of the emote token.</summary>
+    /// <summary>Zero-based index of the last character of the emote token (inclusive).</summary>
     [JsonPropertyName("e")]
     public int End { get; init; }
 }
@@ -281,7 +296,7 @@ public sealed class KickRewardRedemptionPayload
     [JsonPropertyName("user_input")]
     public string? UserInput { get; init; }
 
-    /// <summary>Current status of the redemption (e.g. <c>FULFILLED</c>, <c>CANCELED</c>).</summary>
+    /// <summary>Current status of the redemption (<c>pending</c>, <c>accepted</c> or <c>rejected</c>).</summary>
     [JsonPropertyName("status")]
     public string Status { get; init; } = string.Empty;
 

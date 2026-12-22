@@ -12,12 +12,13 @@ if [[ "${1:-}" != "--offline" ]]; then
 fi
 
 # Kiota reads Swagger 2.0 too, but then asks for application/octet-stream on operations without a response body.
-npx --yes swagger2openapi@7.0.8 openapi/kick-swagger.yaml --outfile openapi/kick-openapi3.yaml --yaml
+npx --yes swagger2openapi@7.0.8 openapi/kick-swagger.yaml --outfile openapi/kick-openapi3.json
+node tools/flatten-envelopes.mjs openapi/kick-openapi3.json
 
 dotnet tool restore
 dotnet kiota generate \
     --language csharp \
-    --openapi openapi/kick-openapi3.yaml \
+    --openapi openapi/kick-openapi3.json \
     --class-name KickApiClient \
     --namespace-name Kick.Client.Generated \
     --output src/Kick.Client.Generated/Generated \

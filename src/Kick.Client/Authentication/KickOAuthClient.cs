@@ -1,3 +1,5 @@
+using System.Net.Http.Headers;
+using System.Text;
 using Kick.Client.Serialization;
 
 namespace Kick.Client.Authentication;
@@ -10,6 +12,7 @@ public sealed class KickOAuthClient : IDisposable
     private readonly HttpClient _http;
     private readonly KickOAuthOptions _options;
     private readonly string _oAuthBaseUrl;
+    private readonly TimeProvider _timeProvider;
     private KickTokenResponse? _currentToken;
 
     /// <summary>
@@ -18,10 +21,12 @@ public sealed class KickOAuthClient : IDisposable
     /// <param name="http">The <see cref="HttpClient"/> to use for token requests.</param>
     /// <param name="options">OAuth configuration (client ID, redirect URI, scopes).</param>
     /// <param name="oAuthBaseUrl">Base URL of the Kick identity server. Defaults to <c>https://id.kick.com</c>.</param>
+    /// <param name="timeProvider">The clock token lifetimes are measured with. Defaults to the system clock.</param>
     public KickOAuthClient(
         HttpClient http,
         KickOAuthOptions options,
-        string oAuthBaseUrl = "https://id.kick.com"
+        string oAuthBaseUrl = "https://id.kick.com",
+        TimeProvider? timeProvider = null
     )
     {
         ArgumentNullException.ThrowIfNull(http);
@@ -29,6 +34,7 @@ public sealed class KickOAuthClient : IDisposable
         _http = http;
         _options = options;
         _oAuthBaseUrl = oAuthBaseUrl.TrimEnd('/');
+        _timeProvider = timeProvider ?? TimeProvider.System;
     }
 
     /// <summary>Returns the current access token, refreshing automatically if close to expiry.</summary>
@@ -36,7 +42,7 @@ public sealed class KickOAuthClient : IDisposable
     {
         if (
             _currentToken is not null
-            && _currentToken.ExpiresAtUtc > DateTimeOffset.UtcNow.AddMinutes(2)
+            && _currentToken.ExpiresAtUtc > _timeProvider.GetUtcNow().AddMinutes(2)
         )
         {
             return _currentToken.AccessToken;
@@ -111,6 +117,45 @@ public sealed class KickOAuthClient : IDisposable
         return _currentToken;
     }
 
+    /// <summary>
+    /// Revokes an access token or a refresh token (RFC 7009). Kick revokes the other token of the same grant with it
+    /// and also reports success for a token that does not exist.
+    /// </summary>
+    /// <param name="token">The access or refresh token to revoke.</param>
+    /// <param name="ct">Cancels the request.</param>
+    /// <exception cref="InvalidOperationException">No client secret is configured; Kick requires one here.</exception>
+    /// <exception cref="HttpRequestException">Kick did not revoke the token.</exception>
+    public async Task RevokeTokenAsync(string token, CancellationToken ct = default)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(token);
+        if (_options.ClientSecret is null)
+        {
+            throw new InvalidOperationException("ClientSecret is required to revoke a token.");
+        }
+
+        // RFC 6749 section 2.3.1: the id and the secret are form-encoded before they are joined.
+        string credentials =
+            $"{Uri.EscapeDataString(_options.ClientId)}:{Uri.EscapeDataString(_options.ClientSecret)}";
+        using HttpRequestMessage request = new(HttpMethod.Post, $"{_oAuthBaseUrl}/oauth/revoke")
+        {
+            Content = new FormUrlEncodedContent([new("token", token)]),
+        };
+        request.Headers.Authorization = new AuthenticationHeaderValue(
+            "Basic",
+            Convert.ToBase64String(Encoding.UTF8.GetBytes(credentials))
+        );
+
+        using HttpResponseMessage response = await _http
+            .SendAsync(request, ct)
+            .ConfigureAwait(false);
+        _ = response.EnsureSuccessStatusCode();
+
+        if (token == _currentToken?.AccessToken || token == _currentToken?.RefreshToken)
+        {
+            _currentToken = null;
+        }
+    }
+
     private async Task<KickTokenResponse> RefreshTokenAsync(
         string refreshToken,
         CancellationToken ct
@@ -146,7 +191,11 @@ public sealed class KickOAuthClient : IDisposable
                 .Content.ReadFromJsonAsync(KickJsonContext.Default.KickTokenResponse, ct)
                 .ConfigureAwait(false)
         )!;
-        token.ExpiresAtUtc = DateTimeOffset.UtcNow.AddSeconds(token.ExpiresInSeconds);
+        DateTimeOffset now = _timeProvider.GetUtcNow();
+        token.ExpiresAtUtc = now.AddSeconds(token.ExpiresInSeconds);
+        token.RefreshExpiresAtUtc = token.RefreshExpiresInSeconds is int seconds
+            ? now.AddSeconds(seconds)
+            : null;
         return token;
     }
 

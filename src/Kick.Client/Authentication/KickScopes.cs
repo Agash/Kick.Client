@@ -41,6 +41,12 @@ public static class KickScopes
     /// <summary>View KICKs-related information (leaderboards, etc.).</summary>
     public const string KicksRead = "kicks:read";
 
+    /// <summary>View the ads settings and ad breaks of a channel.</summary>
+    public const string AdsRead = "ads:read";
+
+    /// <summary>Manage the ads settings and ad breaks of a channel.</summary>
+    public const string AdsWrite = "ads:write";
+
     // ─── Preset combinations ─────────────────────────────────────────────────
 
     /// <summary>

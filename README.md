@@ -1,109 +1,83 @@
 # Kick.Client
 
-Modern .NET packages for the Kick platform API, OAuth 2.1 PKCE flows, and RSA-verified webhooks.
+[![NuGet](https://img.shields.io/nuget/v/Kick.Client.svg?include_prereleases)](https://www.nuget.org/packages/Kick.Client/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-yellow.svg)](LICENSE)
 
-## Packages
+The [Kick API](https://docs.kick.com/), its sign-in and its webhooks for .NET.
 
-- `Kick.Client`
-- `Kick.Client.AspNetCore`
-- `Kick.Client.DependencyInjection`
-- `Kick.Client.Generated`
+| Package | Holds |
+| --- | --- |
+| `Kick.Client` | Sign-in, event subscriptions, the webhook handler and its events. |
+| `Kick.Client.Generated` | The API client, generated from Kick's contract. |
+| `Kick.Client.AspNetCore` | `MapKickWebhook` for ASP.NET Core. |
+| `Kick.Client.DependencyInjection` | `AddKickClient` for the service collection. |
 
-## What this repo provides
+All run on .NET 11 and .NET 10 and are ready for Native AOT.
 
-- a typed Kiota-based API client for the Kick platform API
-- OAuth 2.1 PKCE helpers for desktop and local-app flows
-- webhook signature verification and normalized event models
-- ASP.NET Core route mapping helpers
-- an interactive Spectre.Console sample that walks through tunnel setup, auth, and event subscriptions
-
-## Install
-
-```bash
-dotnet add package Kick.Client
-dotnet add package Kick.Client.AspNetCore
-```
-
-Add the DI package when you want service registration helpers:
-
-```bash
-dotnet add package Kick.Client.DependencyInjection
-```
-
-## Quick start
+## Sign in
 
 ```csharp
-using Kick.Client.Authentication;
-
-KickOAuthOptions options = new()
+KickOAuthOptions oauth = new()
 {
-    ClientId = "your-client-id",
-    RedirectUri = "http://127.0.0.1:5200/oauth/callback",
-    Scopes = "user:read channel:read events:subscribe"
+    ClientId = "client-id",
+    ClientSecret = "client-secret",
+    RedirectUri = new Uri("http://localhost:5200/oauth/callback"),
+    Scopes = KickScopes.ChatBot,
 };
+builder.Services.AddKickClient(
+    oauth,
+    tokenRefreshed: (services, token, ct) => services.GetRequiredService<TokenStore>().SaveAsync(token, ct));
 
-string codeVerifier = KickPkceFlowHelper.GenerateCodeVerifier();
-string codeChallenge = KickPkceFlowHelper.DeriveCodeChallenge(codeVerifier);
-string state = Guid.NewGuid().ToString("N");
-
-string authorizationUrl = KickPkceFlowHelper.BuildAuthorizationUrl(
-    "https://id.kick.com",
-    options,
-    codeChallenge,
-    state);
+string verifier = KickPkceFlowHelper.GenerateCodeVerifier();
+Uri address = KickPkceFlowHelper.BuildAuthorizationUrl(oauth, KickPkceFlowHelper.DeriveCodeChallenge(verifier), state);
 ```
 
-## ASP.NET Core webhook example
+Open `address` in the user's browser and pass the code Kick returns to `KickOAuthClient.ExchangeCodeAsync(code, verifier)`.
+The client then renews the token before it expires. Kick issues a new refresh token each time, so store the token in
+`tokenRefreshed` and give it back with `SetToken` after a restart. For requests without a user, `GetAppTokenAsync` signs
+the app itself in.
+
+## Call the API
 
 ```csharp
-using Kick.Client.AspNetCore;
-using Kick.Client.Webhooks;
+KickApiClient kick = app.Services.GetRequiredService<KickApiClient>();
+var channels = await kick.Public.V1.Channels.GetAsync();
+```
 
-var builder = WebApplication.CreateBuilder(args);
-builder.Services.AddKickClient();
+## Receive webhooks
 
-var app = builder.Build();
-app.MapKickWebhook(
-    "/webhooks/kick",
-    static (_, _) => Task.FromResult(new KickWebhookOptions()),
-    static (evt, _, _) =>
+Kick sends every event to the webhook URL in the app's settings on kick.com. Enter the public address of your endpoint
+there, map it, and subscribe:
+
+```csharp
+app.MapKickWebhook("/webhooks/kick", new KickWebhookOptions(), (received, context, ct) =>
+{
+    if (received.Payload is KickChatMessagePayload message)
     {
-        Console.WriteLine(evt.EventType);
-        return Task.CompletedTask;
-    });
+        Console.WriteLine($"{message.Sender.Username}: {message.Content}");
+    }
 
-await app.RunAsync();
+    return Task.CompletedTask;
+});
+
+KickSubscriptionClient subscriptions = app.Services.GetRequiredService<KickSubscriptionClient>();
+var results = await subscriptions.EnsureSubscribedAsync(KickEventTypes.All, broadcasterUserId);
 ```
 
-Kick rotates the key it signs webhooks with; the handler reads the current one from Kick.
+- The handler checks Kick's signature with the public key it reads from Kick.
+- Kick drops a subscription whose deliveries fail for a day, and all of them when webhooks are switched off in the app's
+  settings. Call `EnsureSubscribedAsync` at each start; it adds only what is missing.
 
-## Subscribe to events
-
-Kick sends every event to the webhook URL in the app's settings on kick.com, so enter the public address of your
-endpoint there first. Then subscribe with the signed-in user's token:
-
-```csharp
-using HttpClient http = new();
-KickSubscriptionClient subscriptions = new(KickApiClientFactory.Create(http, oauthClient));
-IReadOnlyList<KickSubscriptionResult> results =
-    await subscriptions.EnsureSubscribedAsync(KickEventTypes.All, broadcasterUserId);
-```
-
-Pass `tokenRefreshed` to `KickOAuthClient` to store each refreshed token: Kick issues a new refresh token every time.
-
-## Sample
-
-Run the interactive sample to host a webhook endpoint, expose it through Azure Dev Tunnels, complete PKCE auth, and subscribe to Kick webhook events:
-
-```bash
-dotnet run --project samples/Kick.Client.Sample
-```
+Outside ASP.NET Core, read the request into a `WebhookRequest` and call `KickWebhookHandler.HandleAsync`.
 
 ## Development
 
 ```bash
-dotnet test Kick.Client.slnx
+dotnet test --solution Kick.Client.slnx
+tools/regenerate-client.sh
 ```
 
-`tools/regenerate-client.ps1` (or `.sh`) downloads the published Kick API contract and regenerates
-`Kick.Client.Generated` from it. It needs Node.js.
+`regenerate-client.sh` (or `.ps1`) downloads Kick's contract, adds the endpoints Kick documents without publishing them
+(`openapi/kick-drops.json`) and generates the client. It needs Node.js.
+
+[The sample](samples/Kick.Client.Sample) signs in, subscribes and prints every webhook.

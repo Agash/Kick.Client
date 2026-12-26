@@ -1,16 +1,16 @@
 namespace Kick.Client.Webhooks;
 
-/// <summary>Options controlling Kick webhook validation behaviour.</summary>
+/// <summary>How Kick's deliveries are verified.</summary>
 public sealed class KickWebhookOptions
 {
     /// <summary>
-    /// A fixed key (PEM) to verify signatures with, for tests. Null, the default, uses the key Kick publishes.
+    /// Gets a fixed key (PEM) to verify signatures with, for tests. Null, the default, uses the key Kick publishes.
     /// </summary>
-    public string? PublicKeyPem { get; set; }
+    public string? PublicKeyPem { get; init; }
 
     /// <summary>
-    /// When <see langword="true"/> (default), requests with an invalid or missing RSA signature
-    /// are rejected with HTTP 401.
+    /// Gets a value indicating whether deliveries need a valid signature, which is the default. Without the check
+    /// their results say that they are not authenticated.
     /// </summary>
-    public bool RequireValidSignature { get; set; } = true;
+    public bool RequireValidSignature { get; init; } = true;
 }

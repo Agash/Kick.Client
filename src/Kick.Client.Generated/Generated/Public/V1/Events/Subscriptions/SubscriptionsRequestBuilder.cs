@@ -63,11 +63,11 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
         /// <exception cref="global::Kick.Client.Generated.Models.Endpoints.ErrorResponse">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsGetResponse?> GetAsSubscriptionsGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsGetResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsGetResponse> GetAsSubscriptionsGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsGetResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -79,36 +79,6 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
                 { "500", global::Kick.Client.Generated.Models.Endpoints.ErrorResponse.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsGetResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Get events subscriptions
-        /// </summary>
-        /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 400 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 401 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 403 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Endpoints.ErrorResponse">When receiving a 500 status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsSubscriptionsGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "400", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "401", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "403", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "500", global::Kick.Client.Generated.Models.Endpoints.ErrorResponse.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Subscribe to events via webhooks.There is a subscription limit of 10,000 per event type for a single app.For the &quot;chat.message.sent&quot; event, there is a limit of 1,000 for unverified apps.
@@ -123,11 +93,11 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
         /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsPostResponse?> PostAsSubscriptionsPostResponseAsync(global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsPostResponse?> PostAsync(global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsPostResponse> PostAsSubscriptionsPostResponseAsync(global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsPostResponse> PostAsync(global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -140,38 +110,6 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
                 { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsPostResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsPostResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Subscribe to events via webhooks.There is a subscription limit of 10,000 per event type for a single app.For the &quot;chat.message.sent&quot; event, there is a limit of 1,000 for unverified apps.
-        /// </summary>
-        /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse"/></returns>
-        /// <param name="body">The request body</param>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 400 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 401 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 403 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
-        [Obsolete("This method is obsolete. Use PostAsSubscriptionsPostResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse?> PostAsync(global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse> PostAsync(global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = ToPostRequestInformation(body, requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "400", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "401", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "403", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Delete events subscriptions
@@ -259,14 +197,6 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
 #endif
         }
         /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class SubscriptionsRequestBuilderDeleteRequestConfiguration : RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderDeleteQueryParameters>
-        {
-        }
-        /// <summary>
         /// Get events subscriptions
         /// </summary>
         [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
@@ -275,22 +205,6 @@ namespace Kick.Client.Generated.Public.V1.Events.Subscriptions
             /// <summary>Broadcaster User ID to filter by</summary>
             [QueryParameter("broadcaster_user_id")]
             public long? BroadcasterUserId { get; set; }
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class SubscriptionsRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Kick.Client.Generated.Public.V1.Events.Subscriptions.SubscriptionsRequestBuilder.SubscriptionsRequestBuilderGetQueryParameters>
-        {
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class SubscriptionsRequestBuilderPostRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
-        {
         }
     }
 }

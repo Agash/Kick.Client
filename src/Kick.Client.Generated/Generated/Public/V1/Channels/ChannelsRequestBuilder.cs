@@ -52,11 +52,11 @@ namespace Kick.Client.Generated.Public.V1.Channels
         /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Channels.ChannelsGetResponse?> GetAsChannelsGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Channels.ChannelsRequestBuilder.ChannelsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Channels.ChannelsGetResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Channels.ChannelsRequestBuilder.ChannelsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Kick.Client.Generated.Public.V1.Channels.ChannelsGetResponse> GetAsChannelsGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Channels.ChannelsRequestBuilder.ChannelsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Channels.ChannelsGetResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Channels.ChannelsRequestBuilder.ChannelsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -68,36 +68,6 @@ namespace Kick.Client.Generated.Public.V1.Channels
                 { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Channels.ChannelsGetResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Channels.ChannelsGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Retrieve channel information based on provided broadcaster user IDs or channel slugs.You can either:1. Provide no parameters (returns information for the currently authenticated user)2. Provide only broadcaster_user_id parameters (up to 50)3. Provide only slug parameters (up to 50, each max 25 characters)Note: You cannot mix broadcaster_user_id and slug parameters in the same request.
-        /// </summary>
-        /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Channels.ChannelsResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 400 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 401 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 403 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsChannelsGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Channels.ChannelsResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Channels.ChannelsRequestBuilder.ChannelsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Kick.Client.Generated.Public.V1.Channels.ChannelsResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Channels.ChannelsRequestBuilder.ChannelsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "400", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "401", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "403", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Channels.ChannelsResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Channels.ChannelsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Updates livestream metadata for a channel.
@@ -205,22 +175,6 @@ namespace Kick.Client.Generated.Public.V1.Channels
             [QueryParameter("slug")]
             public string[] Slug { get; set; }
 #endif
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class ChannelsRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Kick.Client.Generated.Public.V1.Channels.ChannelsRequestBuilder.ChannelsRequestBuilderGetQueryParameters>
-        {
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class ChannelsRequestBuilderPatchRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
-        {
         }
     }
 }

@@ -9,20 +9,11 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class LivestreamStats : IAdditionalDataHolder, IParsable
+    public partial class LivestreamStats : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The total_count property</summary>
         public int? TotalCount { get; set; }
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.LivestreamStats"/> and sets the default values.
-        /// </summary>
-        public LivestreamStats()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -52,7 +43,6 @@ namespace Kick.Client.Generated.Models.Endpoints
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("total_count", TotalCount);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

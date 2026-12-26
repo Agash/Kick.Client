@@ -9,11 +9,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class StreamObject : IAdditionalDataHolder, IParsable
+    public partial class StreamObject : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The custom_tags property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -69,13 +67,6 @@ namespace Kick.Client.Generated.Models.Endpoints
         /// <summary>The viewer_count property</summary>
         public int? ViewerCount { get; set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.StreamObject"/> and sets the default values.
-        /// </summary>
-        public StreamObject()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
-        /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
         /// <returns>A <see cref="global::Kick.Client.Generated.Models.Endpoints.StreamObject"/></returns>
@@ -120,7 +111,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteStringValue("thumbnail", Thumbnail);
             writer.WriteStringValue("url", Url);
             writer.WriteIntValue("viewer_count", ViewerCount);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

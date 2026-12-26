@@ -44,11 +44,11 @@ namespace Kick.Client.Generated.Public.V1.Kicks.Leaderboard
         /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardGetResponse?> GetAsLeaderboardGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardRequestBuilder.LeaderboardRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardGetResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardRequestBuilder.LeaderboardRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardGetResponse> GetAsLeaderboardGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardRequestBuilder.LeaderboardRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardGetResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardRequestBuilder.LeaderboardRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -59,34 +59,6 @@ namespace Kick.Client.Generated.Public.V1.Kicks.Leaderboard
                 { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardGetResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Gets the KICKs leaderboard for the authenticated broadcaster.
-        /// </summary>
-        /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 400 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 401 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsLeaderboardGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardRequestBuilder.LeaderboardRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardRequestBuilder.LeaderboardRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "400", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "401", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Gets the KICKs leaderboard for the authenticated broadcaster.
@@ -125,14 +97,6 @@ namespace Kick.Client.Generated.Public.V1.Kicks.Leaderboard
             /// <summary>The number of entries from the top of the leaderboard to return. For example, 10 will fetch the top 10 entries.</summary>
             [QueryParameter("top")]
             public int? Top { get; set; }
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class LeaderboardRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Kick.Client.Generated.Public.V1.Kicks.Leaderboard.LeaderboardRequestBuilder.LeaderboardRequestBuilderGetQueryParameters>
-        {
         }
     }
 }

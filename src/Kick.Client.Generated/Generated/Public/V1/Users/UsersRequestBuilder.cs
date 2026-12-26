@@ -51,11 +51,11 @@ namespace Kick.Client.Generated.Public.V1.Users
         /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Users.UsersGetResponse?> GetAsUsersGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Users.UsersGetResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Kick.Client.Generated.Public.V1.Users.UsersGetResponse> GetAsUsersGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Users.UsersGetResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -67,36 +67,6 @@ namespace Kick.Client.Generated.Public.V1.Users
                 { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Users.UsersGetResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Users.UsersGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Retrieve user information based on provided user IDs.If no user IDs are specified, the information for the currently authorised user will be returned by default.
-        /// </summary>
-        /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Users.UsersResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 400 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 401 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 403 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsUsersGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Users.UsersResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Kick.Client.Generated.Public.V1.Users.UsersResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "400", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "401", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "403", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Users.UsersResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Users.UsersResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Retrieve user information based on provided user IDs.If no user IDs are specified, the information for the currently authorised user will be returned by default.
@@ -142,14 +112,6 @@ namespace Kick.Client.Generated.Public.V1.Users
             [QueryParameter("id")]
             public long?[] Id { get; set; }
 #endif
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class UsersRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Kick.Client.Generated.Public.V1.Users.UsersRequestBuilder.UsersRequestBuilderGetQueryParameters>
-        {
         }
     }
 }

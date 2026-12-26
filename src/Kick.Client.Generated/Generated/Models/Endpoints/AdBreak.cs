@@ -9,7 +9,7 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class AdBreak : IAdditionalDataHolder, IParsable
+    public partial class AdBreak : IParsable
     #pragma warning restore CS1591
     {
         /// <summary>Identifies this ad break in ad server requests.</summary>
@@ -20,19 +20,10 @@ namespace Kick.Client.Generated.Models.Endpoints
 #else
         public string AdBreakId { get; set; }
 #endif
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The id property</summary>
         public Guid? Id { get; set; }
         /// <summary>The remaining_ad_breaks property</summary>
         public int? RemainingAdBreaks { get; set; }
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.AdBreak"/> and sets the default values.
-        /// </summary>
-        public AdBreak()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -66,7 +57,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteStringValue("ad_break_id", AdBreakId);
             writer.WriteGuidValue("id", Id);
             writer.WriteIntValue("remaining_ad_breaks", RemainingAdBreaks);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

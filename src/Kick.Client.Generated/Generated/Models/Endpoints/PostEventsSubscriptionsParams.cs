@@ -9,11 +9,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class PostEventsSubscriptionsParams : IAdditionalDataHolder, IParsable
+    public partial class PostEventsSubscriptionsParams : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>When using a user access token, this field will be ignored and the broadcaster user ID will be inferred from the user access token.When using an app access token, this field is required.</summary>
         public int? BroadcasterUserId { get; set; }
         /// <summary>The events property</summary>
@@ -26,13 +24,6 @@ namespace Kick.Client.Generated.Models.Endpoints
 #endif
         /// <summary>The method property</summary>
         public global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams_method? Method { get; set; }
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams"/> and sets the default values.
-        /// </summary>
-        public PostEventsSubscriptionsParams()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -66,7 +57,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteIntValue("broadcaster_user_id", BroadcasterUserId);
             writer.WriteCollectionOfObjectValues<global::Kick.Client.Generated.Models.Endpoints.Event>("events", Events);
             writer.WriteEnumValue<global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams_method>("method", Method);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

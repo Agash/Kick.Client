@@ -1,4 +1,4 @@
-﻿<Project>
+<Project>
   <PropertyGroup>
     <!-- Reproducibility is delegated to DotNet.ReproducibleBuilds rather than restated here.
          It sets DebugType to embedded (so the portable PDB with its Source Link map travels
@@ -6,7 +6,11 @@
          ContinuousIntegrationBuild for every CI provider it recognises, and publishes the
          repository URL, branch and commit into the nuspec. Source Link itself ships in the
          SDK. Deterministic is already the SDK default. -->
-    <LangVersion>15.0</LangVersion>
+    <!-- C# 15 with its memory safety rules, which are a preview feature: every unsafe operation is marked where it
+         happens. The library has none; the JSON source generator marks its own and needs AllowUnsafeBlocks. -->
+    <LangVersion>preview</LangVersion>
+    <Features>$(Features);updated-memory-safety-rules</Features>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
     <Nullable>enable</Nullable>
     <ImplicitUsings>enable</ImplicitUsings>
     <AnalysisLevel>latest</AnalysisLevel>
@@ -21,19 +25,16 @@
     <RepositoryUrl>https://github.com/Agash/Kick.Client</RepositoryUrl>
     <PackageTags>kick;kick-api;livestreaming;chat;oauth2;webhooks;api-client;dotnet;csharp;aot</PackageTags>
     <PackageProjectUrl>https://github.com/Agash/Kick.Client</PackageProjectUrl>
-    <GenerateDocumentationFile Condition="'$(IsPackable)' == 'true'"
-      >true</GenerateDocumentationFile>
     <PackageReadmeFile>README.md</PackageReadmeFile>
-  </PropertyGroup>
-  <!-- Agash.Webhook.Abstractions builds from a sibling checkout when one sits next to this repository (StreamWeaver
-       keeps every owned library as a submodule under external/), or from where WebhookAbstractionsProject points,
-       so a change to it is exercised here before it is released; elsewhere the published package is used. Set
-       UseLocalWebhookAbstractions=false to build against the package. -->
-  <PropertyGroup>
-    <WebhookAbstractionsProject Condition="'$(WebhookAbstractionsProject)' == ''"
-      >$(MSBuildThisFileDirectory)../Agash.Webhook.Abstractions/src/Agash.Webhook.Abstractions/Agash.Webhook.Abstractions.csproj</WebhookAbstractionsProject>
-    <UseLocalWebhookAbstractions
-      Condition="'$(UseLocalWebhookAbstractions)' == '' and Exists('$(WebhookAbstractionsProject)')"
-      >true</UseLocalWebhookAbstractions>
+    <GenerateDocumentationFile>true</GenerateDocumentationFile>
+    <NuGetAudit>true</NuGetAudit>
+    <NuGetAuditMode>all</NuGetAuditMode>
+    <NuGetAuditLevel>low</NuGetAuditLevel>
+    <EnablePackageValidation>true</EnablePackageValidation>
+    <EnableStrictModeForCompatibleFrameworksInPackage>true</EnableStrictModeForCompatibleFrameworksInPackage>
+    <EnableStrictModeForCompatibleTfms>true</EnableStrictModeForCompatibleTfms>
+    <ApiCompatEnableRuleAttributesMustMatch>true</ApiCompatEnableRuleAttributesMustMatch>
+    <ApiCompatEnableRuleCannotChangeParameterName>true</ApiCompatEnableRuleCannotChangeParameterName>
+    <MinVerTagPrefix>v</MinVerTagPrefix>
   </PropertyGroup>
 </Project>

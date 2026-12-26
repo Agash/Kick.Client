@@ -9,11 +9,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class PatchChannelsParams : IAdditionalDataHolder, IParsable
+    public partial class PatchChannelsParams : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The category_id property</summary>
         public int? CategoryId { get; set; }
         /// <summary>The custom_tags property</summary>
@@ -32,13 +30,6 @@ namespace Kick.Client.Generated.Models.Endpoints
 #else
         public string StreamTitle { get; set; }
 #endif
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.PatchChannelsParams"/> and sets the default values.
-        /// </summary>
-        public PatchChannelsParams()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -72,7 +63,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteIntValue("category_id", CategoryId);
             writer.WriteCollectionOfPrimitiveValues<string>("custom_tags", CustomTags);
             writer.WriteStringValue("stream_title", StreamTitle);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

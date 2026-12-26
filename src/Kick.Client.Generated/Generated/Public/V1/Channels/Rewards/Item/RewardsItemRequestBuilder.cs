@@ -65,11 +65,11 @@ namespace Kick.Client.Generated.Public.V1.Channels.Rewards.Item
         /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsPatchResponse?> PatchAsRewardsPatchResponseAsync(global::Kick.Client.Generated.Models.Endpoints.PatchChannelRewardsBody body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsPatchResponse?> PatchAsync(global::Kick.Client.Generated.Models.Endpoints.PatchChannelRewardsBody body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsPatchResponse> PatchAsRewardsPatchResponseAsync(global::Kick.Client.Generated.Models.Endpoints.PatchChannelRewardsBody body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsPatchResponse> PatchAsync(global::Kick.Client.Generated.Models.Endpoints.PatchChannelRewardsBody body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
@@ -83,40 +83,6 @@ namespace Kick.Client.Generated.Public.V1.Channels.Rewards.Item
                 { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsPatchResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsPatchResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Updates a channel reward in the broadcaster&apos;s channel.Note that only the app that created the reward can update it.
-        /// </summary>
-        /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsResponse"/></returns>
-        /// <param name="body">The request body</param>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 400 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 401 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 403 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 404 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
-        [Obsolete("This method is obsolete. Use PatchAsRewardsPatchResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsResponse?> PatchAsync(global::Kick.Client.Generated.Models.Endpoints.PatchChannelRewardsBody body, Action<RequestConfiguration<DefaultQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsResponse> PatchAsync(global::Kick.Client.Generated.Models.Endpoints.PatchChannelRewardsBody body, Action<RequestConfiguration<DefaultQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            if(ReferenceEquals(body, null)) throw new ArgumentNullException(nameof(body));
-            var requestInfo = ToPatchRequestInformation(body, requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "400", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "401", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "403", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "404", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Deletes a channel reward in the broadcaster&apos;s channel.Note that only the app that created the reward can delete it.
@@ -166,22 +132,6 @@ namespace Kick.Client.Generated.Public.V1.Channels.Rewards.Item
         public global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsItemRequestBuilder WithUrl(string rawUrl)
         {
             return new global::Kick.Client.Generated.Public.V1.Channels.Rewards.Item.RewardsItemRequestBuilder(rawUrl, RequestAdapter);
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class RewardsItemRequestBuilderDeleteRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
-        {
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class RewardsItemRequestBuilderPatchRequestConfiguration : RequestConfiguration<DefaultQueryParameters>
-        {
         }
     }
 }

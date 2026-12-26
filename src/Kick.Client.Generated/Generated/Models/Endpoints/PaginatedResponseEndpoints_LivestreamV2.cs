@@ -9,11 +9,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class PaginatedResponseEndpoints_LivestreamV2 : IAdditionalDataHolder, IParsable
+    public partial class PaginatedResponseEndpoints_LivestreamV2 : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The data property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -38,13 +36,6 @@ namespace Kick.Client.Generated.Models.Endpoints
 #else
         public global::Kick.Client.Generated.Models.Endpoints.Pagination Pagination { get; set; }
 #endif
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.PaginatedResponseEndpoints_LivestreamV2"/> and sets the default values.
-        /// </summary>
-        public PaginatedResponseEndpoints_LivestreamV2()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -78,7 +69,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteCollectionOfObjectValues<global::Kick.Client.Generated.Models.Endpoints.LivestreamV2>("data", Data);
             writer.WriteStringValue("message", Message);
             writer.WriteObjectValue<global::Kick.Client.Generated.Models.Endpoints.Pagination>("pagination", Pagination);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

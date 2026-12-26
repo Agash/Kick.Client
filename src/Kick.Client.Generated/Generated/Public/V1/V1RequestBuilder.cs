@@ -4,6 +4,7 @@ using Kick.Client.Generated.Public.V1.Ads;
 using Kick.Client.Generated.Public.V1.Categories;
 using Kick.Client.Generated.Public.V1.Channels;
 using Kick.Client.Generated.Public.V1.Chat;
+using Kick.Client.Generated.Public.V1.Drops;
 using Kick.Client.Generated.Public.V1.Events;
 using Kick.Client.Generated.Public.V1.Kicks;
 using Kick.Client.Generated.Public.V1.Livestreams;
@@ -45,6 +46,11 @@ namespace Kick.Client.Generated.Public.V1
         public global::Kick.Client.Generated.Public.V1.Chat.ChatRequestBuilder Chat
         {
             get => new global::Kick.Client.Generated.Public.V1.Chat.ChatRequestBuilder(PathParameters, RequestAdapter);
+        }
+        /// <summary>The drops property</summary>
+        public global::Kick.Client.Generated.Public.V1.Drops.DropsRequestBuilder Drops
+        {
+            get => new global::Kick.Client.Generated.Public.V1.Drops.DropsRequestBuilder(PathParameters, RequestAdapter);
         }
         /// <summary>The events property</summary>
         public global::Kick.Client.Generated.Public.V1.Events.EventsRequestBuilder Events

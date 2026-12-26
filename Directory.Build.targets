@@ -10,15 +10,47 @@
       Condition="'$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))"
       >11.0.1</DotNetPackageVersion>
   </PropertyGroup>
+  <PropertyGroup Condition="'$(TargetFramework)' != '' and $([MSBuild]::IsTargetFrameworkCompatible('$(TargetFramework)', 'net11.0'))">
+    <Features>$(Features);runtime-async=on</Features>
+  </PropertyGroup>
   <!-- Runs after individual .csproj files, so $(IsPackable) is already set. -->
   <ItemGroup Condition="'$(IsPackable)' == 'true'">
     <None
       Include="$(MSBuildThisFileDirectory)README.md"
       Pack="true"
-      PackagePath="\"
+      PackagePath="/"
       Link="README.md"
       Visible="false"
     />
     <None Include="$(MSBuildThisFileDirectory)LICENSE" Pack="true" PackagePath="" Visible="false" />
+  </ItemGroup>
+
+  <!-- The webhook packages build from a sibling checkout when one sits next to this repository, so a change to them
+       is tried here before it is released; elsewhere the published packages are used. Set
+       UseLocalWebhookPackages=false to build against the packages. -->
+  <PropertyGroup>
+    <WebhookSources Condition="'$(WebhookSources)' == ''"
+      >$(MSBuildThisFileDirectory)../Agash.Webhook.Abstractions/src/</WebhookSources>
+    <UseLocalWebhookPackages
+      Condition="'$(UseLocalWebhookPackages)' == '' and Exists('$(WebhookSources)Agash.Webhook.AspNetCore')"
+      >true</UseLocalWebhookPackages>
+  </PropertyGroup>
+  <ItemGroup Condition="'$(UseLocalWebhookPackages)' == 'true'">
+    <WebhookPackage Include="Agash.Webhook.Abstractions;Agash.Webhook.AspNetCore" />
+    <WebhookPackageUnused Include="@(WebhookPackage)" Exclude="@(PackageReference)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalWebhookPackages)' == 'true'">
+    <WebhookPackage Remove="@(WebhookPackageUnused)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalWebhookPackages)' == 'true'">
+    <PackageReference Remove="@(WebhookPackage)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(UseLocalWebhookPackages)' == 'true'">
+    <ProjectReference Include="@(WebhookPackage->'$(WebhookSources)%(Identity)/%(Identity).csproj')" />
+  </ItemGroup>
+  <!-- What the compiler and the JSON source generator write differs between the frameworks: .NET 11 needs no async
+       state machines, and each generator names its own version. Neither is part of the API. -->
+  <ItemGroup>
+    <ApiCompatExcludeAttributesFile Include="$(MSBuildThisFileDirectory)PackageValidation.ExcludedAttributes.txt" />
   </ItemGroup>
 </Project>

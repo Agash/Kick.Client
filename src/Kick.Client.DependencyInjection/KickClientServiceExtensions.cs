@@ -1,3 +1,4 @@
+using Agash.Webhook.Abstractions;
 using Kick.Client.Authentication;
 using Kick.Client.Generated;
 using Kick.Client.Webhooks;
@@ -12,17 +13,21 @@ public static class KickClientServiceExtensions
 
     /// <summary>
     /// Registers <see cref="KickOAuthClient"/>, the generated <see cref="KickApiClient"/> signed in through it,
-    /// <see cref="KickSubscriptionClient"/> and <see cref="KickWebhookHandler"/>.
+    /// <see cref="KickSubscriptionClient"/> and the webhook handler.
     /// </summary>
     /// <param name="services">The services.</param>
     /// <param name="oauthOptions">The app's credentials. Null when only webhooks are received.</param>
     /// <param name="options">The API's addresses. Null uses Kick's.</param>
-    /// <param name="webhookOptions">How webhooks are verified. Null uses the defaults.</param>
+    /// <param name="tokenRefreshed">
+    /// Stores a refreshed token. Kick issues a new refresh token each time, so an app that keeps users signed in across
+    /// restarts needs it.
+    /// </param>
+    /// <returns><paramref name="services"/>, for chaining.</returns>
     public static IServiceCollection AddKickClient(
         this IServiceCollection services,
         KickOAuthOptions? oauthOptions = null,
         KickClientOptions? options = null,
-        KickWebhookOptions? webhookOptions = null
+        Func<IServiceProvider, KickTokenResponse, CancellationToken, Task>? tokenRefreshed = null
     )
     {
         ArgumentNullException.ThrowIfNull(services);
@@ -30,7 +35,6 @@ public static class KickClientServiceExtensions
 
         _ = services.AddHttpClient(HttpClientName);
         _ = services.AddSingleton(addresses);
-        _ = services.AddSingleton(webhookOptions ?? new KickWebhookOptions());
         _ = services.AddSingleton(provider =>
             KickPublicKeyProvider.FromApi(
                 KickApiClientFactory.CreateAnonymous(
@@ -40,7 +44,10 @@ public static class KickClientServiceExtensions
                 provider.GetService<TimeProvider>()
             )
         );
-        _ = services.AddSingleton<KickWebhookHandler>();
+        _ = services.AddSingleton<
+            IWebhookHandler<KickWebhookEvent, KickWebhookOptions>,
+            KickWebhookHandler
+        >();
 
         if (oauthOptions is null)
         {
@@ -54,7 +61,10 @@ public static class KickClientServiceExtensions
             CreateHttpClient(provider),
             oauthOptions,
             addresses.OAuthBaseUrl,
-            provider.GetService<TimeProvider>()
+            provider.GetService<TimeProvider>(),
+            tokenRefreshed is null
+                ? null
+                : (token, cancellationToken) => tokenRefreshed(provider, token, cancellationToken)
         ));
         _ = services.AddSingleton(provider =>
             KickApiClientFactory.Create(

@@ -25,14 +25,17 @@ public sealed class KickSubscriptionClientTests(TestContext testContext)
         );
 
         Assert.AreEqual("POST /public/v1/events/subscriptions", api.Requests[0].Line);
-        using var body = JsonDocument.Parse(api.Requests[0].Body);
-        Assert.AreEqual("webhook", body.RootElement.GetProperty("method").GetString());
-        Assert.AreEqual(123, body.RootElement.GetProperty("broadcaster_user_id").GetInt32());
-        JsonElement events = body.RootElement.GetProperty("events");
+        var body = JsonElement.Parse(api.Requests[0].Body);
+        Assert.AreEqual("webhook", body.GetProperty("method").GetString());
+        Assert.AreEqual(123, body.GetProperty("broadcaster_user_id").GetInt32());
+        JsonElement events = body.GetProperty("events");
         Assert.AreEqual(2, events.GetArrayLength());
         Assert.AreEqual("chat.message.sent", events[0].GetProperty("name").GetString());
         Assert.AreEqual(1, events[0].GetProperty("version").GetInt32());
-        Assert.AreEqual(new KickSubscriptionResult("chat.message.sent", "01A", null), results[0]);
+        Assert.AreEqual(
+            new KickSubscriptionResult("chat.message.sent", "01A", Error: null),
+            results[0]
+        );
         Assert.AreEqual("limit reached", results[1].Error);
         Assert.IsFalse(results[1].IsSuccess);
     }
@@ -70,10 +73,7 @@ public sealed class KickSubscriptionClientTests(TestContext testContext)
             api.Requests[0].Line
         );
         Assert.DoesNotContain("chat.message.sent", api.Requests[1].Body);
-        CollectionAssert.AreEquivalent(
-            (string[])["01A", "01B"],
-            results.Select(static r => r.SubscriptionId).ToArray()
-        );
+        Assert.AreSequenceEqual(["01A", "01B"], results.Select(static r => r.SubscriptionId));
     }
 
     [TestMethod]
@@ -118,7 +118,7 @@ public sealed class KickSubscriptionClientTests(TestContext testContext)
             string body = request.Content is null
                 ? string.Empty
                 : await request.Content.ReadAsStringAsync(cancellationToken);
-            Requests.Add(($"{request.Method} {request.RequestUri!.PathAndQuery}", body));
+            Requests.Add(($"{request.Method} {request.RequestUri?.PathAndQuery}", body));
             string response = _responses.Dequeue();
             return new HttpResponseMessage(
                 response.Length == 0 ? HttpStatusCode.NoContent : HttpStatusCode.OK

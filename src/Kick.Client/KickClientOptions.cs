@@ -1,17 +1,17 @@
 namespace Kick.Client;
 
-/// <summary>Configuration for Kick API clients.</summary>
+/// <summary>Where Kick's servers are.</summary>
 public sealed class KickClientOptions
 {
-    /// <summary>The address of the Kick API.</summary>
-    public const string DefaultApiBaseUrl = "https://api.kick.com";
+    /// <summary>Gets the address of Kick's API.</summary>
+    public static Uri DefaultApiBaseUrl { get; } = new("https://api.kick.com");
 
-    /// <summary>The address of the Kick identity server.</summary>
-    public const string DefaultOAuthBaseUrl = "https://id.kick.com";
+    /// <summary>Gets the address of Kick's identity server.</summary>
+    public static Uri DefaultOAuthBaseUrl { get; } = new("https://id.kick.com");
 
-    /// <summary>Base URL for the Kick API. Defaults to <see cref="DefaultApiBaseUrl"/>.</summary>
-    public string ApiBaseUrl { get; set; } = DefaultApiBaseUrl;
+    /// <summary>Gets the API's address. Defaults to <see cref="DefaultApiBaseUrl"/>.</summary>
+    public Uri ApiBaseUrl { get; init; } = DefaultApiBaseUrl;
 
-    /// <summary>Base URL for the Kick identity server. Defaults to <see cref="DefaultOAuthBaseUrl"/>.</summary>
-    public string OAuthBaseUrl { get; set; } = DefaultOAuthBaseUrl;
+    /// <summary>Gets the identity server's address. Defaults to <see cref="DefaultOAuthBaseUrl"/>.</summary>
+    public Uri OAuthBaseUrl { get; init; } = DefaultOAuthBaseUrl;
 }

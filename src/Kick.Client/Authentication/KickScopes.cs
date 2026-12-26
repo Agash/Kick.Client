@@ -6,8 +6,6 @@ namespace Kick.Client.Authentication;
 /// </summary>
 public static class KickScopes
 {
-    // ─── Individual scopes ────────────────────────────────────────────────────
-
     /// <summary>View user information (username, streamer ID, etc.).</summary>
     public const string UserRead = "user:read";
 
@@ -47,16 +45,14 @@ public static class KickScopes
     /// <summary>Manage the ads settings and ad breaks of a channel.</summary>
     public const string AdsWrite = "ads:write";
 
-    // ─── Preset combinations ─────────────────────────────────────────────────
-
     /// <summary>
-    /// Scopes required for a chat bot integration:
+    /// Gets scopes required for a chat bot integration:
     /// <c>user:read channel:read chat:write events:subscribe</c>.
     /// </summary>
     public static string ChatBot { get; } = Join(UserRead, ChannelRead, ChatWrite, EventsSubscribe);
 
     /// <summary>
-    /// Scopes for a full webhook-based provider (events, metadata, reward management, moderation):
+    /// Gets scopes for a full webhook-based provider (events, metadata, reward management, moderation):
     /// <c>user:read channel:read channel:write channel:rewards:read channel:rewards:write events:subscribe moderation:ban kicks:read</c>.
     /// </summary>
     public static string WebhookProvider { get; } =
@@ -72,13 +68,11 @@ public static class KickScopes
         );
 
     /// <summary>
-    /// Read-only scopes that grant no write or moderation access:
+    /// Gets read-only scopes that grant no write or moderation access:
     /// <c>user:read channel:read channel:rewards:read kicks:read</c>.
     /// </summary>
     public static string ReadOnly { get; } =
         Join(UserRead, ChannelRead, ChannelRewardsRead, KicksRead);
-
-    // ─── Helper ───────────────────────────────────────────────────────────────
 
     /// <summary>
     /// Joins the supplied <paramref name="scopes"/> into a single space-separated string

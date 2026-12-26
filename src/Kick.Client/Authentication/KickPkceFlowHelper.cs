@@ -1,3 +1,4 @@
+using System.Buffers.Text;
 using System.Security.Cryptography;
 using System.Text;
 
@@ -9,6 +10,7 @@ public static class KickPkceFlowHelper
     private const int VerifierByteLength = 32;
 
     /// <summary>Generates a cryptographically random code_verifier string.</summary>
+    /// <returns>The verifier; keep it until the code is exchanged.</returns>
     public static string GenerateCodeVerifier()
     {
         byte[] bytes = RandomNumberGenerator.GetBytes(VerifierByteLength);
@@ -23,33 +25,46 @@ public static class KickPkceFlowHelper
         return Base64UrlEncode(hash);
     }
 
-    /// <summary>Builds the Kick authorization URL for the Authorization Code + PKCE flow.</summary>
-    public static string BuildAuthorizationUrl(
-        string oAuthBaseUrl,
+    /// <summary>The address that asks the user to sign in, for the Authorization Code flow with PKCE.</summary>
+    /// <param name="options">The app.</param>
+    /// <param name="codeChallenge">The challenge of the verifier the code is exchanged with.</param>
+    /// <param name="state">Comes back with the code, to tell the answer belongs to this request.</param>
+    /// <param name="oAuthBaseUrl">The identity server's address; null is Kick's.</param>
+    /// <returns>The address to open in the user's browser.</returns>
+    public static Uri BuildAuthorizationUrl(
         KickOAuthOptions options,
         string codeChallenge,
-        string state
+        string state,
+        Uri? oAuthBaseUrl = null
     )
     {
-        ArgumentException.ThrowIfNullOrWhiteSpace(oAuthBaseUrl);
         ArgumentNullException.ThrowIfNull(options);
         ArgumentException.ThrowIfNullOrWhiteSpace(codeChallenge);
         ArgumentException.ThrowIfNullOrWhiteSpace(state);
-
-        string baseUrl = oAuthBaseUrl.TrimEnd('/');
-        string encodedScopes = Uri.EscapeDataString(options.Scopes);
-        string encodedRedirect = Uri.EscapeDataString(options.RedirectUri);
-
-        return $"{baseUrl}/oauth/authorize"
-            + $"?client_id={options.ClientId}"
-            + $"&response_type=code"
-            + $"&redirect_uri={encodedRedirect}"
-            + $"&state={state}"
-            + $"&scope={encodedScopes}"
-            + $"&code_challenge={codeChallenge}"
-            + $"&code_challenge_method=S256";
+        (string Name, string Value)[] query =
+        [
+            // Kick's sign-in page turns the first 127.0.0.1 in its address into localhost, and then refuses the
+            // redirect address as not registered. Its documentation asks for this parameter to take the change.
+            .. options.RedirectUri.Host == "127.0.0.1"
+                ? [("redirect", "127.0.0.1")]
+                : Array.Empty<(string, string)>(),
+            ("client_id", options.ClientId),
+            ("response_type", "code"),
+            ("redirect_uri", options.RedirectUri.OriginalString),
+            ("state", state),
+            ("scope", options.Scopes),
+            ("code_challenge", codeChallenge),
+            ("code_challenge_method", "S256"),
+        ];
+        return new Uri(
+            oAuthBaseUrl ?? KickClientOptions.DefaultOAuthBaseUrl,
+            "/oauth/authorize?"
+                + string.Join(
+                    '&',
+                    query.Select(static part => $"{part.Name}={Uri.EscapeDataString(part.Value)}")
+                )
+        );
     }
 
-    private static string Base64UrlEncode(byte[] bytes) =>
-        Convert.ToBase64String(bytes).TrimEnd('=').Replace('+', '-').Replace('/', '_');
+    private static string Base64UrlEncode(byte[] bytes) => Base64Url.EncodeToString(bytes);
 }

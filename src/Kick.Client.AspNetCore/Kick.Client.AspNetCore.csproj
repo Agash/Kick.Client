@@ -2,29 +2,20 @@
   <PropertyGroup>
     <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
     <IsAotCompatible>true</IsAotCompatible>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
     <PackageId>Kick.Client.AspNetCore</PackageId>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
     <Title>Kick.Client.AspNetCore</Title>
-    <Authors>Agash</Authors>
-    <Company>Agash</Company>
     <Description>ASP.NET Core minimal-API extensions for receiving Kick webhooks.</Description>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <RepositoryType>git</RepositoryType>
   </PropertyGroup>
   <ItemGroup>
     <FrameworkReference Include="Microsoft.AspNetCore.App" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="MinVer" PrivateAssets="all" />
+    <PackageReference Include="Agash.Webhook.AspNetCore" />
     <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
+    <PackageReference Include="MinVer" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Kick.Client\Kick.Client.csproj" />
+    <ProjectReference Include="../Kick.Client/Kick.Client.csproj" />
   </ItemGroup>
 </Project>

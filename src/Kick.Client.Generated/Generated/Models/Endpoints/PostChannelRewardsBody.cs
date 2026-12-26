@@ -9,11 +9,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class PostChannelRewardsBody : IAdditionalDataHolder, IParsable
+    public partial class PostChannelRewardsBody : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The background_color property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -51,7 +49,6 @@ namespace Kick.Client.Generated.Models.Endpoints
         /// </summary>
         public PostChannelRewardsBody()
         {
-            AdditionalData = new Dictionary<string, object>();
             BackgroundColor = "#00e701";
             IsEnabled = true;
             IsUserInputRequired = false;
@@ -98,7 +95,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteBoolValue("is_user_input_required", IsUserInputRequired);
             writer.WriteBoolValue("should_redemptions_skip_request_queue", ShouldRedemptionsSkipRequestQueue);
             writer.WriteStringValue("title", Title);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

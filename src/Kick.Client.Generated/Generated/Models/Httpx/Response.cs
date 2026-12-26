@@ -10,19 +10,9 @@ namespace Kick.Client.Generated.Models.Httpx
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class Response : ApiException, IAdditionalDataHolder, IParsable
+    public partial class Response : ApiException, IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
-        /// <summary>The data property</summary>
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public UntypedNode? DataEscaped { get; set; }
-#nullable restore
-#else
-        public UntypedNode DataEscaped { get; set; }
-#endif
         /// <summary>The primary error message.</summary>
         public override string Message { get => MessageEscaped ?? string.Empty; }
         /// <summary>The message property</summary>
@@ -33,13 +23,6 @@ namespace Kick.Client.Generated.Models.Httpx
 #else
         public string MessageEscaped { get; set; }
 #endif
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Httpx.Response"/> and sets the default values.
-        /// </summary>
-        public Response()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -58,7 +41,6 @@ namespace Kick.Client.Generated.Models.Httpx
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "data", n => { DataEscaped = n.GetObjectValue<UntypedNode>(UntypedNode.CreateFromDiscriminatorValue); } },
                 { "message", n => { MessageEscaped = n.GetStringValue(); } },
             };
         }
@@ -69,9 +51,7 @@ namespace Kick.Client.Generated.Models.Httpx
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteObjectValue<UntypedNode>("data", DataEscaped);
             writer.WriteStringValue("message", MessageEscaped);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

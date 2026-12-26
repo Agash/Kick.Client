@@ -9,11 +9,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class ChannelRewardRedemption : IAdditionalDataHolder, IParsable
+    public partial class ChannelRewardRedemption : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The id property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -42,13 +40,6 @@ namespace Kick.Client.Generated.Models.Endpoints
 #else
         public string UserInput { get; set; }
 #endif
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.ChannelRewardRedemption"/> and sets the default values.
-        /// </summary>
-        public ChannelRewardRedemption()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -86,7 +77,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteObjectValue<global::Kick.Client.Generated.Models.Endpoints.UserInfo>("redeemer", Redeemer);
             writer.WriteEnumValue<global::Kick.Client.Generated.Models.Endpoints.ChannelRewardRedemption_status>("status", Status);
             writer.WriteStringValue("user_input", UserInput);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

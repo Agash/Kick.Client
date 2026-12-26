@@ -1,22 +1,21 @@
 # Kick.Client.Sample
 
-Interactive console sample for:
+Signs in with Kick, subscribes to every event of your channel and prints the webhooks.
 
-- `Kick.Client`
-- `Kick.Client.AspNetCore`
-- `Kick.Client.DependencyInjection`
-- `DevTunnels.Client`
+1. Start a tunnel, because Kick needs a public address, for example with
+   [dev tunnels](https://aka.ms/devtunnels/docs):
 
-This sample:
+   ```bash
+   devtunnel host -p 5200 --allow-anonymous
+   ```
 
-1. hosts a local ASP.NET Core webhook endpoint,
-2. opens a Kick OAuth 2.1 PKCE authorization flow,
-3. exposes the endpoint publicly with Azure Dev Tunnels,
-4. subscribes to Kick webhook events,
-5. prints normalized events live in the console.
+2. Create an app on [kick.com/settings/developer](https://kick.com/settings/developer). Its redirect URL is
+   `http://localhost:5200/oauth/callback`. Enable webhooks with the URL `https://<tunnel>/webhooks/kick`.
+3. Run the sample and open <http://localhost:5200> to sign in:
 
-## Run
-
-```bash
-dotnet run --project samples/Kick.Client.Sample
-```
+   ```bash
+   cd samples/Kick.Client.Sample
+   dotnet user-secrets set "Kick:ClientId" "<value>"
+   dotnet user-secrets set "Kick:ClientSecret" "<value>"
+   dotnet run
+   ```

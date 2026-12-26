@@ -9,7 +9,7 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class AdBreakStatus : IAdditionalDataHolder, IParsable
+    public partial class AdBreakStatus : IParsable
     #pragma warning restore CS1591
     {
         /// <summary>The ad_breaks property</summary>
@@ -20,8 +20,6 @@ namespace Kick.Client.Generated.Models.Endpoints
 #else
         public List<global::Kick.Client.Generated.Models.Endpoints.AdBreakStatusItem> AdBreaks { get; set; }
 #endif
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The ads_blocked property</summary>
         public bool? AdsBlocked { get; set; }
         /// <summary>The auto_ads_active property</summary>
@@ -38,13 +36,6 @@ namespace Kick.Client.Generated.Models.Endpoints
         public bool? OptedIn { get; set; }
         /// <summary>The remaining_ad_breaks property</summary>
         public int? RemainingAdBreaks { get; set; }
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.AdBreakStatus"/> and sets the default values.
-        /// </summary>
-        public AdBreakStatus()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -84,7 +75,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteObjectValue<global::Kick.Client.Generated.Models.Endpoints.AdBreakLimits>("limits", Limits);
             writer.WriteBoolValue("opted_in", OptedIn);
             writer.WriteIntValue("remaining_ad_breaks", RemainingAdBreaks);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

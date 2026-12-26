@@ -1,0 +1,86 @@
+{
+  "paths": {
+    "/public/v1/drops/claims": {
+      "get": {
+        "tags": ["Drops"],
+        "summary": "Get Drops Claims",
+        "description": "Reads the claims of an organization's drops campaigns. Needs an app access token of an app that belongs to the organization.",
+        "parameters": [
+          { "name": "campaign_id", "in": "query", "schema": { "type": "string" }, "description": "Only claims of this campaign" },
+          { "name": "user_id", "in": "query", "schema": { "type": "integer", "format": "int64" }, "description": "Only claims of this user" },
+          { "name": "claim_id", "in": "query", "schema": { "type": "string" }, "description": "Only this claim" },
+          { "name": "external_status", "in": "query", "schema": { "type": "string" }, "description": "Only claims with this status" },
+          { "name": "limit", "in": "query", "schema": { "type": "integer", "default": 10, "maximum": 1000 }, "description": "Claims per page" },
+          { "name": "cursor", "in": "query", "schema": { "type": "string" }, "description": "Where the page starts" }
+        ],
+        "responses": {
+          "200": {
+            "description": "OK",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "properties": {
+                    "data": {
+                      "type": "object",
+                      "properties": {
+                        "claims": { "type": "array", "items": { "$ref": "#/components/schemas/endpoints.DropsClaim" } },
+                        "cursor": { "type": "string" }
+                      }
+                    },
+                    "message": { "type": "string" }
+                  }
+                }
+              }
+            }
+          }
+        },
+        "security": [{ "ApiKeyAuth": [] }]
+      },
+      "patch": {
+        "tags": ["Drops"],
+        "summary": "Update Drops Claims",
+        "description": "Sets the fulfilment status of up to 100 claims. Needs an app access token of an app that belongs to the organization.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "type": "object",
+                "required": ["claims"],
+                "properties": {
+                  "claims": { "type": "array", "maxItems": 100, "items": { "$ref": "#/components/schemas/endpoints.DropsClaimUpdate" } }
+                }
+              }
+            }
+          }
+        },
+        "responses": { "204": { "description": "No Content" } },
+        "security": [{ "ApiKeyAuth": [] }]
+      }
+    }
+  },
+  "schemas": {
+    "endpoints.DropsClaim": {
+      "type": "object",
+      "properties": {
+        "claim_id": { "type": "string" },
+        "user_id": { "type": "integer", "format": "int64" },
+        "campaign_id": { "type": "string" },
+        "reward_id": { "type": "string" },
+        "external_id": { "type": "string" },
+        "external_status": { "type": "string" },
+        "created_at": { "type": "string", "format": "date-time" },
+        "updated_at": { "type": "string", "format": "date-time" }
+      }
+    },
+    "endpoints.DropsClaimUpdate": {
+      "type": "object",
+      "required": ["claim_id", "external_status"],
+      "properties": {
+        "claim_id": { "type": "string" },
+        "external_status": { "type": "string" }
+      }
+    }
+  }
+}

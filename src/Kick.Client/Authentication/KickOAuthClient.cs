@@ -1,5 +1,6 @@
 using System.Net.Http.Headers;
 using System.Text;
+using System.Text.Json;
 using Kick.Client.Serialization;
 
 namespace Kick.Client.Authentication;
@@ -11,18 +12,21 @@ public sealed class KickOAuthClient : IDisposable
 {
     private readonly HttpClient _http;
     private readonly KickOAuthOptions _options;
-    private readonly string _oAuthBaseUrl;
+    private readonly Uri _tokenEndpoint;
+    private readonly Uri _revocationEndpoint;
+    private readonly Uri _introspectionEndpoint;
     private readonly TimeProvider _timeProvider;
     private readonly Func<KickTokenResponse, CancellationToken, Task>? _tokenRefreshed;
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
     private KickTokenResponse? _currentToken;
+    private bool _isAppToken;
 
     /// <summary>
-    /// Initializes a new <see cref="KickOAuthClient"/>.
+    /// Initializes a new instance of the <see cref="KickOAuthClient"/> class.
     /// </summary>
     /// <param name="http">Sends the token requests. The caller owns it.</param>
     /// <param name="options">OAuth configuration (client ID, redirect URI, scopes).</param>
-    /// <param name="oAuthBaseUrl">Base URL of the Kick identity server. Defaults to <c>https://id.kick.com</c>.</param>
+    /// <param name="oAuthBaseUrl">The identity server's address; null is Kick's.</param>
     /// <param name="timeProvider">The clock token lifetimes are measured with. Defaults to the system clock.</param>
     /// <param name="tokenRefreshed">
     /// Stores a refreshed token before it is used. Kick issues a new refresh token each time, so without this the
@@ -31,7 +35,7 @@ public sealed class KickOAuthClient : IDisposable
     public KickOAuthClient(
         HttpClient http,
         KickOAuthOptions options,
-        string oAuthBaseUrl = KickClientOptions.DefaultOAuthBaseUrl,
+        Uri? oAuthBaseUrl = null,
         TimeProvider? timeProvider = null,
         Func<KickTokenResponse, CancellationToken, Task>? tokenRefreshed = null
     )
@@ -40,12 +44,18 @@ public sealed class KickOAuthClient : IDisposable
         ArgumentNullException.ThrowIfNull(options);
         _http = http;
         _options = options;
-        _oAuthBaseUrl = oAuthBaseUrl.TrimEnd('/');
+        Uri server = oAuthBaseUrl ?? KickClientOptions.DefaultOAuthBaseUrl;
+        _tokenEndpoint = new Uri(server, "/oauth/token");
+        _revocationEndpoint = new Uri(server, "/oauth/revoke");
+        _introspectionEndpoint = new Uri(server, "/oauth/token/introspect");
         _timeProvider = timeProvider ?? TimeProvider.System;
         _tokenRefreshed = tokenRefreshed;
     }
 
-    /// <summary>Returns the current access token, refreshing automatically if close to expiry.</summary>
+    /// <summary>
+    /// Returns the current access token. One that is about to expire is replaced first: a user's through its refresh
+    /// token, the app's own by asking for another.
+    /// </summary>
     public async ValueTask<string> GetAccessTokenAsync(CancellationToken ct = default)
     {
         if (UsableToken() is { } usable)
@@ -62,10 +72,15 @@ public sealed class KickOAuthClient : IDisposable
                 return refreshed;
             }
 
+            if (_isAppToken)
+            {
+                return (await GetAppTokenAsync(ct).ConfigureAwait(false)).AccessToken;
+            }
+
             if (_currentToken?.RefreshToken is not { } refreshToken)
             {
                 throw new InvalidOperationException(
-                    "No valid token available. Call ExchangeCodeAsync first."
+                    "No valid token available. Call ExchangeCodeAsync, GetAppTokenAsync or SetToken first."
                 );
             }
 
@@ -93,6 +108,7 @@ public sealed class KickOAuthClient : IDisposable
     {
         ArgumentNullException.ThrowIfNull(token);
         _currentToken = token;
+        _isAppToken = false;
     }
 
     /// <summary>Exchanges an authorization code (PKCE) for an access + refresh token pair.</summary>
@@ -105,12 +121,12 @@ public sealed class KickOAuthClient : IDisposable
         ArgumentException.ThrowIfNullOrWhiteSpace(code);
         ArgumentException.ThrowIfNullOrWhiteSpace(codeVerifier);
 
-        Dictionary<string, string> form = new()
+        Dictionary<string, string> form = new(StringComparer.Ordinal)
         {
             ["grant_type"] = "authorization_code",
             ["code"] = code,
             ["client_id"] = _options.ClientId,
-            ["redirect_uri"] = _options.RedirectUri,
+            ["redirect_uri"] = _options.RedirectUri.OriginalString,
             ["code_verifier"] = codeVerifier,
         };
         if (_options.ClientSecret is not null)
@@ -119,6 +135,7 @@ public sealed class KickOAuthClient : IDisposable
         }
 
         _currentToken = await PostTokenFormAsync(form, ct).ConfigureAwait(false);
+        _isAppToken = false;
         return _currentToken;
     }
 
@@ -132,7 +149,7 @@ public sealed class KickOAuthClient : IDisposable
             );
         }
 
-        Dictionary<string, string> form = new()
+        Dictionary<string, string> form = new(StringComparer.Ordinal)
         {
             ["grant_type"] = "client_credentials",
             ["client_id"] = _options.ClientId,
@@ -140,6 +157,7 @@ public sealed class KickOAuthClient : IDisposable
         };
 
         _currentToken = await PostTokenFormAsync(form, ct).ConfigureAwait(false);
+        _isAppToken = true;
         return _currentToken;
     }
 
@@ -162,7 +180,7 @@ public sealed class KickOAuthClient : IDisposable
         // RFC 6749 section 2.3.1: the id and the secret are form-encoded before they are joined.
         string credentials =
             $"{Uri.EscapeDataString(_options.ClientId)}:{Uri.EscapeDataString(_options.ClientSecret)}";
-        using HttpRequestMessage request = new(HttpMethod.Post, $"{_oAuthBaseUrl}/oauth/revoke")
+        using HttpRequestMessage request = new(HttpMethod.Post, _revocationEndpoint)
         {
             Content = new FormUrlEncodedContent([new("token", token)]),
         };
@@ -179,8 +197,35 @@ public sealed class KickOAuthClient : IDisposable
         if (token == _currentToken?.AccessToken || token == _currentToken?.RefreshToken)
         {
             _currentToken = null;
+            _isAppToken = false;
         }
     }
+
+    /// <summary>Asks Kick what an access token is: whether it is valid, whose it is and what it may do.</summary>
+    /// <param name="accessToken">The access token.</param>
+    /// <param name="ct">Cancels the request.</param>
+    /// <returns>What Kick knows about it. For an invalid token only <see cref="KickTokenInfo.IsActive"/> says something.</returns>
+    /// <exception cref="HttpRequestException">Kick did not answer the question.</exception>
+    public async Task<KickTokenInfo> IntrospectAsync(
+        string accessToken,
+        CancellationToken ct = default
+    )
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(accessToken);
+        using HttpRequestMessage request = new(HttpMethod.Post, _introspectionEndpoint);
+        request.Headers.Authorization = new AuthenticationHeaderValue("Bearer", accessToken);
+        using HttpResponseMessage response = await _http
+            .SendAsync(request, ct)
+            .ConfigureAwait(false);
+        _ = response.EnsureSuccessStatusCode();
+        KickTokenInfoResponse? answer = await response
+            .Content.ReadFromJsonAsync(KickJsonContext.Default.KickTokenInfoResponse, ct)
+            .ConfigureAwait(false);
+        return answer?.Data ?? throw new JsonException("Kick answered without token information.");
+    }
+
+    /// <inheritdoc/>
+    public void Dispose() => _refreshGate.Dispose();
 
     private string? UsableToken() =>
         _currentToken is { } token && token.ExpiresAtUtc > _timeProvider.GetUtcNow().AddMinutes(2)
@@ -192,7 +237,7 @@ public sealed class KickOAuthClient : IDisposable
         CancellationToken ct
     )
     {
-        Dictionary<string, string> form = new()
+        Dictionary<string, string> form = new(StringComparer.Ordinal)
         {
             ["grant_type"] = "refresh_token",
             ["refresh_token"] = refreshToken,
@@ -213,15 +258,14 @@ public sealed class KickOAuthClient : IDisposable
     {
         using FormUrlEncodedContent content = new(form);
         using HttpResponseMessage response = await _http
-            .PostAsync($"{_oAuthBaseUrl}/oauth/token", content, ct)
+            .PostAsync(_tokenEndpoint, content, ct)
             .ConfigureAwait(false);
         _ = response.EnsureSuccessStatusCode();
 
-        KickTokenResponse token = (
-            await response
-                .Content.ReadFromJsonAsync(KickJsonContext.Default.KickTokenResponse, ct)
-                .ConfigureAwait(false)
-        )!;
+        KickTokenResponse token = await response
+            .Content.ReadFromJsonAsync(KickJsonContext.Default.KickTokenResponse, ct)
+            .ConfigureAwait(false)
+            ?? throw new JsonException("Kick answered the token request with null.");
         DateTimeOffset now = _timeProvider.GetUtcNow();
         token.ExpiresAtUtc = now.AddSeconds(token.ExpiresInSeconds);
         token.RefreshExpiresAtUtc = token.RefreshExpiresInSeconds is int seconds
@@ -229,7 +273,4 @@ public sealed class KickOAuthClient : IDisposable
             : null;
         return token;
     }
-
-    /// <inheritdoc/>
-    public void Dispose() => _refreshGate.Dispose();
 }

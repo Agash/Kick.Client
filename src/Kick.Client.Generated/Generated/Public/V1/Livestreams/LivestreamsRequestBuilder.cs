@@ -53,11 +53,11 @@ namespace Kick.Client.Generated.Public.V1.Livestreams
         [Obsolete("")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsGetResponse?> GetAsLivestreamsGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsRequestBuilder.LivestreamsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsGetResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsRequestBuilder.LivestreamsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsGetResponse> GetAsLivestreamsGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsRequestBuilder.LivestreamsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsGetResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsRequestBuilder.LivestreamsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -70,38 +70,6 @@ namespace Kick.Client.Generated.Public.V1.Livestreams
                 { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsGetResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Get Livestreams based on broadcaster_user_id, category_id, language, limit, and sort.
-        /// </summary>
-        /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 400 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 401 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 403 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 404 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsLivestreamsGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsRequestBuilder.LivestreamsRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsRequestBuilder.LivestreamsRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "400", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "401", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "403", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "404", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Get Livestreams based on broadcaster_user_id, category_id, language, limit, and sort.
@@ -166,27 +134,8 @@ namespace Kick.Client.Generated.Public.V1.Livestreams
             [QueryParameter("limit")]
             public long? Limit { get; set; }
             /// <summary>Sort by viewer_count or started_at</summary>
-            [Obsolete("This property is deprecated, use SortAsGetSortQueryParameterType instead")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
             [QueryParameter("sort")]
-            public string? Sort { get; set; }
-#nullable restore
-#else
-            [QueryParameter("sort")]
-            public string Sort { get; set; }
-#endif
-            /// <summary>Sort by viewer_count or started_at</summary>
-            [QueryParameter("sort")]
-            public global::Kick.Client.Generated.Public.V1.Livestreams.GetSortQueryParameterType? SortAsGetSortQueryParameterType { get; set; }
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class LivestreamsRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Kick.Client.Generated.Public.V1.Livestreams.LivestreamsRequestBuilder.LivestreamsRequestBuilderGetQueryParameters>
-        {
+            public global::Kick.Client.Generated.Public.V1.Livestreams.GetSortQueryParameterType? Sort { get; set; }
         }
     }
 }

@@ -14,7 +14,7 @@ try {
 
     # Kiota reads Swagger 2.0 too, but then asks for application/octet-stream on operations without a response body.
     npx --yes swagger2openapi@7.0.8 openapi/kick-swagger.yaml --outfile openapi/kick-openapi3.json
-    node tools/flatten-envelopes.mjs openapi/kick-openapi3.json
+    node tools/patch-contract.mjs openapi/kick-openapi3.json
 
     dotnet tool restore
     dotnet kiota generate `
@@ -23,6 +23,8 @@ try {
         --class-name KickApiClient `
         --namespace-name Kick.Client.Generated `
         --output src/Kick.Client.Generated/Generated `
+        --exclude-backward-compatible `
+        --additional-data false `
         --clean-output
     Remove-Item src/Kick.Client.Generated/Generated/.kiota.log -ErrorAction Ignore
 }

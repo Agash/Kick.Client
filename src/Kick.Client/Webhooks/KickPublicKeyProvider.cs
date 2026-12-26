@@ -1,4 +1,5 @@
 using Kick.Client.Generated;
+using Kick.Client.Generated.Models.Endpoints;
 
 namespace Kick.Client.Webhooks;
 
@@ -35,7 +36,7 @@ public sealed class KickPublicKeyProvider(
         return new KickPublicKeyProvider(
             async ct =>
             {
-                var response = await api
+                GetPublicKeyResponse? response = await api
                     .Public.V1.PublicKey.GetAsync(cancellationToken: ct)
                     .ConfigureAwait(false);
                 return response?.Data?.PublicKeyProp is { Length: > 0 } key

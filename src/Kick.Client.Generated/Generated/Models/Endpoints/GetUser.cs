@@ -9,11 +9,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class GetUser : IAdditionalDataHolder, IParsable
+    public partial class GetUser : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The email property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -40,13 +38,6 @@ namespace Kick.Client.Generated.Models.Endpoints
 #endif
         /// <summary>The user_id property</summary>
         public int? UserId { get; set; }
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.GetUser"/> and sets the default values.
-        /// </summary>
-        public GetUser()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -82,7 +73,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("profile_picture", ProfilePicture);
             writer.WriteIntValue("user_id", UserId);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

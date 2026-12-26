@@ -31,19 +31,6 @@ namespace Kick.Client.Generated.Public.V1.Categories
                 return new global::Kick.Client.Generated.Public.V1.Categories.Item.WithCategory_ItemRequestBuilder(urlTplParams, RequestAdapter);
             }
         }
-        /// <summary>Gets an item from the Kick.Client.Generated.public.v1.categories.item collection</summary>
-        /// <param name="position">Category ID</param>
-        /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Categories.Item.WithCategory_ItemRequestBuilder"/></returns>
-        [Obsolete("This indexer is deprecated and will be removed in the next major version. Use the one with the typed parameter instead.")]
-        public global::Kick.Client.Generated.Public.V1.Categories.Item.WithCategory_ItemRequestBuilder this[string position]
-        {
-            get
-            {
-                var urlTplParams = new Dictionary<string, object>(PathParameters);
-                if (!string.IsNullOrWhiteSpace(position)) urlTplParams.Add("category_id", position);
-                return new global::Kick.Client.Generated.Public.V1.Categories.Item.WithCategory_ItemRequestBuilder(urlTplParams, RequestAdapter);
-            }
-        }
         /// <summary>
         /// Instantiates a new <see cref="global::Kick.Client.Generated.Public.V1.Categories.CategoriesRequestBuilder"/> and sets the default values.
         /// </summary>
@@ -72,11 +59,11 @@ namespace Kick.Client.Generated.Public.V1.Categories
         [Obsolete("")]
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Categories.CategoriesGetResponse?> GetAsCategoriesGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Categories.CategoriesRequestBuilder.CategoriesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Categories.CategoriesGetResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Categories.CategoriesRequestBuilder.CategoriesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #nullable restore
 #else
-        public async Task<global::Kick.Client.Generated.Public.V1.Categories.CategoriesGetResponse> GetAsCategoriesGetResponseAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Categories.CategoriesRequestBuilder.CategoriesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
+        public async Task<global::Kick.Client.Generated.Public.V1.Categories.CategoriesGetResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Categories.CategoriesRequestBuilder.CategoriesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
         {
 #endif
             var requestInfo = ToGetRequestInformation(requestConfiguration);
@@ -87,34 +74,6 @@ namespace Kick.Client.Generated.Public.V1.Categories
                 { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
             };
             return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Categories.CategoriesGetResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Categories.CategoriesGetResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
-        }
-        /// <summary>
-        /// Get Categories based on the search word. Returns up to 100 results at a time; use the `page` parameter to get more results.
-        /// </summary>
-        /// <returns>A <see cref="global::Kick.Client.Generated.Public.V1.Categories.CategoriesResponse"/></returns>
-        /// <param name="cancellationToken">Cancellation token to use when cancelling requests</param>
-        /// <param name="requestConfiguration">Configuration for the request such as headers, query parameters, and middleware options.</param>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 400 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 401 status code</exception>
-        /// <exception cref="global::Kick.Client.Generated.Models.Httpx.Response">When receiving a 500 status code</exception>
-        [Obsolete("This method is obsolete. Use GetAsCategoriesGetResponseAsync instead.")]
-#if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
-#nullable enable
-        public async Task<global::Kick.Client.Generated.Public.V1.Categories.CategoriesResponse?> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Categories.CategoriesRequestBuilder.CategoriesRequestBuilderGetQueryParameters>>? requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#nullable restore
-#else
-        public async Task<global::Kick.Client.Generated.Public.V1.Categories.CategoriesResponse> GetAsync(Action<RequestConfiguration<global::Kick.Client.Generated.Public.V1.Categories.CategoriesRequestBuilder.CategoriesRequestBuilderGetQueryParameters>> requestConfiguration = default, CancellationToken cancellationToken = default)
-        {
-#endif
-            var requestInfo = ToGetRequestInformation(requestConfiguration);
-            var errorMapping = new Dictionary<string, ParsableFactory<IParsable>>
-            {
-                { "400", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "401", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-                { "500", global::Kick.Client.Generated.Models.Httpx.Response.CreateFromDiscriminatorValue },
-            };
-            return await RequestAdapter.SendAsync<global::Kick.Client.Generated.Public.V1.Categories.CategoriesResponse>(requestInfo, global::Kick.Client.Generated.Public.V1.Categories.CategoriesResponse.CreateFromDiscriminatorValue, errorMapping, cancellationToken).ConfigureAwait(false);
         }
         /// <summary>
         /// Get Categories based on the search word. Returns up to 100 results at a time; use the `page` parameter to get more results.
@@ -165,14 +124,6 @@ namespace Kick.Client.Generated.Public.V1.Categories
             [QueryParameter("q")]
             public string Q { get; set; }
 #endif
-        }
-        /// <summary>
-        /// Configuration for the request such as headers, query parameters, and middleware options.
-        /// </summary>
-        [Obsolete("This class is deprecated. Please use the generic RequestConfiguration class generated by the generator.")]
-        [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
-        public partial class CategoriesRequestBuilderGetRequestConfiguration : RequestConfiguration<global::Kick.Client.Generated.Public.V1.Categories.CategoriesRequestBuilder.CategoriesRequestBuilderGetQueryParameters>
-        {
         }
     }
 }

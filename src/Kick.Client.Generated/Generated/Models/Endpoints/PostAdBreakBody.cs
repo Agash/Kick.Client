@@ -9,22 +9,13 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class PostAdBreakBody : IAdditionalDataHolder, IParsable
+    public partial class PostAdBreakBody : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The break_duration_seconds property</summary>
         public int? BreakDurationSeconds { get; set; }
         /// <summary>The id property</summary>
         public Guid? Id { get; set; }
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.PostAdBreakBody"/> and sets the default values.
-        /// </summary>
-        public PostAdBreakBody()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -56,7 +47,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("break_duration_seconds", BreakDurationSeconds);
             writer.WriteGuidValue("id", Id);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

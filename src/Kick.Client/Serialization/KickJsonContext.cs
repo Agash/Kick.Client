@@ -1,20 +1,17 @@
-using System.Text.Json;
 using System.Text.Json.Serialization;
 using Kick.Client.Authentication;
 using Kick.Client.Webhooks;
 
 namespace Kick.Client.Serialization;
 
-/// <summary>
-/// Source-generated JSON contracts for every type Kick.Client serializes or deserializes.
-/// </summary>
-/// <remarks>
-/// Every serialization path in this library resolves its contract from here rather than from a bare
-/// <see cref="JsonSerializerOptions"/>. The reflection-based overloads build contracts at run time, which
-/// the trimmer cannot see and Native AOT cannot compile, so using them would make the package unusable in
-/// a trimmed or AOT-published host. Any new wire type has to be added here as well.
-/// </remarks>
-[JsonSourceGenerationOptions(JsonSerializerDefaults.Web)]
+/// <summary>How tokens and webhook payloads are read, without reflection.</summary>
+// A repeated key fails: another reader of the same signed body could take the other value.
+[JsonSourceGenerationOptions(
+    AllowDuplicateProperties = false,
+    RespectNullableAnnotations = true,
+    RespectRequiredConstructorParameters = true
+)]
+[JsonSerializable(typeof(KickTokenInfoResponse))]
 [JsonSerializable(typeof(KickTokenResponse))]
 [JsonSerializable(typeof(KickChatMessagePayload))]
 [JsonSerializable(typeof(KickChannelFollowedPayload))]

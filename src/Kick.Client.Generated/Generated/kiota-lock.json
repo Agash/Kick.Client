@@ -1,5 +1,5 @@
 {
-  "descriptionHash": "291F2694B5CCC4022939C7A1D8CA6DF2678CCF5AC2BA716E2F6E928E0634962E31CC5B48369EE3DA9EF2EEE6FF21B661042F6679ACE7E8B047D27EE26E332F71",
+  "descriptionHash": "A900CCD5816AB7B88CE3206A87DD3F9A4A75F79422CC9683BB0043E044B19B7FCAF9DF48B4E8A9ED45D25D0552F13F66598C85E0AA98AB908D9AF13F1E47CFA7",
   "descriptionLocation": "../../../openapi/kick-openapi3.json",
   "lockFileVersion": "1.0.0",
   "kiotaVersion": "1.40.0",
@@ -8,8 +8,8 @@
   "clientNamespaceName": "Kick.Client.Generated",
   "language": "CSharp",
   "usesBackingStore": false,
-  "excludeBackwardCompatible": false,
-  "includeAdditionalData": true,
+  "excludeBackwardCompatible": true,
+  "includeAdditionalData": false,
   "disableSSLValidation": false,
   "serializers": [
     "Microsoft.Kiota.Serialization.Json.JsonSerializationWriterFactory",

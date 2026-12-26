@@ -9,11 +9,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class PostChatParams : IAdditionalDataHolder, IParsable
+    public partial class PostChatParams : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The broadcaster_user_id property</summary>
         public int? BroadcasterUserId { get; set; }
         /// <summary>The content property</summary>
@@ -28,13 +26,6 @@ namespace Kick.Client.Generated.Models.Endpoints
         public Guid? ReplyToMessageId { get; set; }
         /// <summary>The type property</summary>
         public global::Kick.Client.Generated.Models.Endpoints.PostChatParams_type? Type { get; set; }
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.PostChatParams"/> and sets the default values.
-        /// </summary>
-        public PostChatParams()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -70,7 +61,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteStringValue("content", Content);
             writer.WriteGuidValue("reply_to_message_id", ReplyToMessageId);
             writer.WriteEnumValue<global::Kick.Client.Generated.Models.Endpoints.PostChatParams_type>("type", Type);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

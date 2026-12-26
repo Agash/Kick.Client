@@ -2,42 +2,25 @@
   <PropertyGroup>
     <TargetFrameworks>net11.0;net10.0</TargetFrameworks>
     <IsAotCompatible>true</IsAotCompatible>
-    <ImplicitUsings>enable</ImplicitUsings>
-    <Nullable>enable</Nullable>
-    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
-    <GenerateDocumentationFile>true</GenerateDocumentationFile>
     <IsPackable>true</IsPackable>
     <PackageId>Kick.Client</PackageId>
     <Title>Kick.Client</Title>
-    <Authors>Agash</Authors>
-    <Company>Agash</Company>
     <Description>Typed .NET client library for the Kick Platform API, OAuth 2.1 PKCE flow, and RSA-verified webhooks.</Description>
-    <PackageLicenseExpression>MIT</PackageLicenseExpression>
-    <RepositoryType>git</RepositoryType>
-    <MinVerTagPrefix>v</MinVerTagPrefix>
-    <EmbedUntrackedSources>true</EmbedUntrackedSources>
   </PropertyGroup>
   <ItemGroup>
-    <ProjectReference Include="..\Kick.Client.Generated\Kick.Client.Generated.csproj" />
+    <ProjectReference Include="../Kick.Client.Generated/Kick.Client.Generated.csproj" />
   </ItemGroup>
   <ItemGroup>
-    <PackageReference Include="Microsoft.Kiota.Serialization.Form" />
-    <PackageReference Include="Microsoft.Kiota.Serialization.Multipart" />
-    <PackageReference Include="Microsoft.Kiota.Serialization.Text" />
-    <ProjectReference
-      Include="$(WebhookAbstractionsProject)"
-      Condition="'$(UseLocalWebhookAbstractions)' == 'true'"
-    />
-    <PackageReference
-      Include="Agash.Webhook.Abstractions"
-      Condition="'$(UseLocalWebhookAbstractions)' != 'true'"
-    />
+    <PackageReference Include="Agash.Webhook.Abstractions" />
+    <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Extensions.DependencyInjection.Abstractions" />
     <PackageReference Include="Microsoft.Kiota.Abstractions" />
     <PackageReference Include="Microsoft.Kiota.Http.HttpClientLibrary" />
+    <PackageReference Include="Microsoft.Kiota.Serialization.Form" />
     <PackageReference Include="Microsoft.Kiota.Serialization.Json" />
+    <PackageReference Include="Microsoft.Kiota.Serialization.Multipart" />
+    <PackageReference Include="Microsoft.Kiota.Serialization.Text" />
     <PackageReference Include="MinVer" PrivateAssets="all" />
-    <PackageReference Include="DotNet.ReproducibleBuilds" PrivateAssets="all" />
   </ItemGroup>
   <ItemGroup>
     <!-- The .NET 11 SDK adds this implicit using for net11.0 targets. Declaring it here gives net10.0

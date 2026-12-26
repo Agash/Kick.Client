@@ -5,13 +5,11 @@ using Kick.Client.Authentication;
 namespace Kick.Client.Tests.Authentication;
 
 [TestClass]
-public sealed class KickOAuthClientTests
+public sealed class KickOAuthClientTests(TestContext testContext)
 {
     private const string TokenJson = """
         {"access_token":"access","token_type":"Bearer","expires_in":7200,"refresh_token":"refresh","refresh_expires_in":2592000}
         """;
-
-    public TestContext TestContext { get; set; } = null!;
 
     [TestMethod]
     public async Task RevokeTokenAsync_SendsTheTokenAsFormWithClientCredentials()
@@ -19,7 +17,7 @@ public sealed class KickOAuthClientTests
         using RecordingHandler handler = new(HttpStatusCode.OK);
         using KickOAuthClient client = Create(handler, secret: "s:cret");
 
-        await client.RevokeTokenAsync("a token", TestContext.CancellationToken);
+        await client.RevokeTokenAsync("a token", testContext.CancellationToken);
 
         Assert.AreEqual(HttpMethod.Post, handler.Method);
         Assert.AreEqual("https://id.kick.com/oauth/revoke", handler.Url);
@@ -39,10 +37,10 @@ public sealed class KickOAuthClientTests
         using KickOAuthClient client = Create(handler);
         SeedToken(client);
 
-        await client.RevokeTokenAsync(revoked, TestContext.CancellationToken);
+        await client.RevokeTokenAsync(revoked, testContext.CancellationToken);
 
         _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(async () =>
-            await client.GetAccessTokenAsync(TestContext.CancellationToken)
+            await client.GetAccessTokenAsync(testContext.CancellationToken)
         );
     }
 
@@ -54,10 +52,10 @@ public sealed class KickOAuthClientTests
         SeedToken(client);
 
         _ = await Assert.ThrowsExactlyAsync<HttpRequestException>(() =>
-            client.RevokeTokenAsync("access", TestContext.CancellationToken)
+            client.RevokeTokenAsync("access", testContext.CancellationToken)
         );
 
-        Assert.AreEqual("access", await client.GetAccessTokenAsync(TestContext.CancellationToken));
+        Assert.AreEqual("access", await client.GetAccessTokenAsync(testContext.CancellationToken));
     }
 
     [TestMethod]
@@ -67,8 +65,26 @@ public sealed class KickOAuthClientTests
         using KickOAuthClient client = Create(handler, secret: null);
 
         _ = await Assert.ThrowsExactlyAsync<InvalidOperationException>(() =>
-            client.RevokeTokenAsync("access", TestContext.CancellationToken)
+            client.RevokeTokenAsync("access", testContext.CancellationToken)
         );
+    }
+
+    [TestMethod]
+    public async Task IntrospectAsync_ReadsWhatTheTokenIs()
+    {
+        using RecordingHandler handler = new(
+            HttpStatusCode.OK,
+            """{"data":{"active":true,"client_id":"client","token_type":"user","scope":"user:read chat:write","exp":1767323045},"message":"OK"}"""
+        );
+        using KickOAuthClient client = Create(handler);
+
+        KickTokenInfo info = await client.IntrospectAsync("access", testContext.CancellationToken);
+
+        Assert.AreEqual("https://id.kick.com/oauth/token/introspect", handler.Url);
+        Assert.AreEqual("Bearer access", handler.Authorization);
+        Assert.IsTrue(info.IsActive);
+        Assert.AreEqual("user", info.TokenType);
+        Assert.AreEqual(FixedClock.Now, info.ExpiresAt);
     }
 
     [TestMethod]
@@ -80,7 +96,7 @@ public sealed class KickOAuthClientTests
         KickTokenResponse token = await client.ExchangeCodeAsync(
             "code",
             "verifier",
-            TestContext.CancellationToken
+            testContext.CancellationToken
         );
 
         Assert.AreEqual(FixedClock.Now.AddHours(2), token.ExpiresAtUtc);
@@ -94,7 +110,11 @@ public sealed class KickOAuthClientTests
         List<string?> stored = [];
         using KickOAuthClient client = new(
             new HttpClient(handler, disposeHandler: false),
-            new KickOAuthOptions { ClientId = "client", RedirectUri = "http://localhost/" },
+            new KickOAuthOptions
+            {
+                ClientId = "client",
+                RedirectUri = new Uri("http://localhost/"),
+            },
             timeProvider: new FixedClock(),
             tokenRefreshed: async (token, _) =>
             {
@@ -114,12 +134,30 @@ public sealed class KickOAuthClientTests
         string[] tokens = await Task.WhenAll(
             Enumerable
                 .Range(0, 4)
-                .Select(_ => client.GetAccessTokenAsync(TestContext.CancellationToken).AsTask())
+                .Select(_ => client.GetAccessTokenAsync(testContext.CancellationToken).AsTask())
         );
 
         Assert.IsTrue(tokens.All(static token => token == "access"));
         Assert.AreEqual(1, handler.Count);
-        CollectionAssert.AreEqual((string[])["refresh"], stored);
+        Assert.AreSequenceEqual(["refresh"], stored);
+    }
+
+    [TestMethod]
+    public async Task GetAccessTokenAsync_ExpiredAppToken_AsksForAnother()
+    {
+        using RecordingHandler handler = new(
+            HttpStatusCode.OK,
+            """{"access_token":"app","token_type":"Bearer","expires_in":60}"""
+        );
+        using KickOAuthClient client = Create(handler);
+        _ = await client.GetAppTokenAsync(testContext.CancellationToken);
+
+        string token = await client.GetAccessTokenAsync(testContext.CancellationToken);
+
+        Assert.AreEqual("app", token);
+        Assert.AreEqual(2, handler.Count);
+        Assert.IsNotNull(handler.Body);
+        Assert.Contains("grant_type=client_credentials", handler.Body);
     }
 
     private static KickOAuthClient Create(HttpMessageHandler handler, string? secret = "secret") =>
@@ -129,7 +167,7 @@ public sealed class KickOAuthClientTests
             {
                 ClientId = "client",
                 ClientSecret = secret,
-                RedirectUri = "http://localhost/",
+                RedirectUri = new Uri("http://localhost/"),
                 Scopes = KickScopes.ReadOnly,
             },
             timeProvider: new FixedClock()
@@ -170,7 +208,9 @@ public sealed class KickOAuthClientTests
             Method = request.Method;
             Url = request.RequestUri?.ToString();
             Authorization = request.Headers.Authorization?.ToString();
-            Body = await request.Content!.ReadAsStringAsync(cancellationToken);
+            Body = request.Content is null
+                ? null
+                : await request.Content.ReadAsStringAsync(cancellationToken);
             return new HttpResponseMessage(status)
             {
                 Content = new StringContent(body, Encoding.UTF8, "application/json"),

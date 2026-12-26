@@ -10,11 +10,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class AdsEnrollErrorResponse : ApiException, IAdditionalDataHolder, IParsable
+    public partial class AdsEnrollErrorResponse : ApiException, IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The data property</summary>
         public global::Kick.Client.Generated.Models.Endpoints.AdsEnrollErrorResponse_data? DataEscaped { get; set; }
         /// <summary>The primary error message.</summary>
@@ -27,13 +25,6 @@ namespace Kick.Client.Generated.Models.Endpoints
 #else
         public string MessageEscaped { get; set; }
 #endif
-        /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.AdsEnrollErrorResponse"/> and sets the default values.
-        /// </summary>
-        public AdsEnrollErrorResponse()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -65,7 +56,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteEnumValue<global::Kick.Client.Generated.Models.Endpoints.AdsEnrollErrorResponse_data>("data", DataEscaped);
             writer.WriteStringValue("message", MessageEscaped);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

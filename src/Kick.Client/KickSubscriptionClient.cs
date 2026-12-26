@@ -1,5 +1,6 @@
 using Kick.Client.Generated;
 using Kick.Client.Generated.Models.Endpoints;
+using Kick.Client.Generated.Public.V1.Events.Subscriptions;
 using Kick.Client.Webhooks;
 
 namespace Kick.Client;
@@ -27,8 +28,8 @@ public sealed class KickSubscriptionClient(KickApiClient api)
         CancellationToken ct = default
     )
     {
-        var response = await _api
-            .Public.V1.Events.Subscriptions.GetAsSubscriptionsGetResponseAsync(
+        SubscriptionsGetResponse? response = await _api
+            .Public.V1.Events.Subscriptions.GetAsync(
                 request => request.QueryParameters.BroadcasterUserId = broadcasterUserId,
                 ct
             )
@@ -37,13 +38,17 @@ public sealed class KickSubscriptionClient(KickApiClient api)
         return
         [
             .. (response?.Data ?? [])
-                .Where(static subscription => subscription is { Id: not null, Event: not null })
-                .Select(static subscription => new KickEventSubscription(
-                    subscription.Id!,
-                    subscription.Event!,
-                    subscription.Version ?? EventVersion,
-                    subscription.BroadcasterUserId
-                )),
+                .Select(static subscription =>
+                    subscription is { Id: { } id, Event: { } type }
+                        ? new KickEventSubscription(
+                            id,
+                            type,
+                            subscription.Version ?? EventVersion,
+                            subscription.BroadcasterUserId
+                        )
+                        : null
+                )
+                .OfType<KickEventSubscription>(),
         ];
     }
 
@@ -65,8 +70,8 @@ public sealed class KickSubscriptionClient(KickApiClient api)
             return [];
         }
 
-        var response = await _api
-            .Public.V1.Events.Subscriptions.PostAsSubscriptionsPostResponseAsync(
+        SubscriptionsPostResponse? response = await _api
+            .Public.V1.Events.Subscriptions.PostAsync(
                 new PostEventsSubscriptionsParams
                 {
                     BroadcasterUserId = broadcasterUserId,
@@ -84,7 +89,7 @@ public sealed class KickSubscriptionClient(KickApiClient api)
             )
             .ConfigureAwait(false);
 
-        Dictionary<string, PostEventSubscription> answers = new(StringComparer.Ordinal);
+        Dictionary<string, PostEventSubscription> answers = [with(StringComparer.Ordinal)];
         foreach (PostEventSubscription answer in response?.Data ?? [])
         {
             if (answer.Name is not null)
@@ -102,7 +107,11 @@ public sealed class KickSubscriptionClient(KickApiClient api)
                         answer.SubscriptionId,
                         string.IsNullOrEmpty(answer.Error) ? null : answer.Error
                     )
-                    : new KickSubscriptionResult(type, null, "Kick did not answer for this event.")
+                    : new KickSubscriptionResult(
+                        type,
+                        SubscriptionId: null,
+                        "Kick did not answer for this event."
+                    )
             ),
         ];
     }
@@ -121,7 +130,7 @@ public sealed class KickSubscriptionClient(KickApiClient api)
         ArgumentNullException.ThrowIfNull(eventTypes);
         IReadOnlyList<KickEventSubscription> existing = await GetAsync(broadcasterUserId, ct)
             .ConfigureAwait(false);
-        Dictionary<string, string> ids = new(StringComparer.Ordinal);
+        Dictionary<string, string> ids = [with(StringComparer.Ordinal)];
         foreach (
             KickEventSubscription subscription in existing.Where(s => s.Version == EventVersion)
         )
@@ -140,7 +149,7 @@ public sealed class KickSubscriptionClient(KickApiClient api)
         [
             .. eventTypes
                 .Where(ids.ContainsKey)
-                .Select(type => new KickSubscriptionResult(type, ids[type], null)),
+                .Select(type => new KickSubscriptionResult(type, ids[type], Error: null)),
             .. added,
         ];
     }
@@ -166,26 +175,4 @@ public sealed class KickSubscriptionClient(KickApiClient api)
             )
             .ConfigureAwait(false);
     }
-}
-
-/// <summary>A webhook subscription Kick holds for the app.</summary>
-/// <param name="Id">The subscription's id.</param>
-/// <param name="EventType">The event, one of <see cref="KickEventTypes"/>.</param>
-/// <param name="Version">The event's version.</param>
-/// <param name="BroadcasterUserId">The channel.</param>
-public sealed record KickEventSubscription(
-    string Id,
-    string EventType,
-    int Version,
-    int? BroadcasterUserId
-);
-
-/// <summary>What Kick answered for one event of a subscription request.</summary>
-/// <param name="EventType">The event.</param>
-/// <param name="SubscriptionId">The subscription's id, when there is one.</param>
-/// <param name="Error">Why Kick refused it, or null when it is subscribed.</param>
-public sealed record KickSubscriptionResult(string EventType, string? SubscriptionId, string? Error)
-{
-    /// <summary>Whether the event is subscribed.</summary>
-    public bool IsSuccess => Error is null;
 }

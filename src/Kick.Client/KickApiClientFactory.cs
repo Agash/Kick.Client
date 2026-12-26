@@ -11,12 +11,9 @@ public static class KickApiClientFactory
     /// <summary>Creates a client whose requests carry the current access token, refreshed when it is about to expire.</summary>
     /// <param name="http">Sends the requests. The caller owns it.</param>
     /// <param name="oauth">Holds the token.</param>
-    /// <param name="baseUrl">The API's address.</param>
-    public static KickApiClient Create(
-        HttpClient http,
-        KickOAuthClient oauth,
-        string baseUrl = KickClientOptions.DefaultApiBaseUrl
-    )
+    /// <param name="baseUrl">The API's address; null is Kick's.</param>
+    /// <returns>The client.</returns>
+    public static KickApiClient Create(HttpClient http, KickOAuthClient oauth, Uri? baseUrl = null)
     {
         ArgumentNullException.ThrowIfNull(oauth);
         return Create(
@@ -31,24 +28,24 @@ public static class KickApiClientFactory
     /// are verified with.
     /// </summary>
     /// <param name="http">Sends the requests. The caller owns it.</param>
-    /// <param name="baseUrl">The API's address.</param>
-    public static KickApiClient CreateAnonymous(
-        HttpClient http,
-        string baseUrl = KickClientOptions.DefaultApiBaseUrl
-    ) => Create(http, new AnonymousAuthenticationProvider(), baseUrl);
+    /// <param name="baseUrl">The API's address; null is Kick's.</param>
+    /// <returns>The client.</returns>
+    public static KickApiClient CreateAnonymous(HttpClient http, Uri? baseUrl = null) =>
+        Create(http, new AnonymousAuthenticationProvider(), baseUrl);
 
     private static KickApiClient Create(
         HttpClient http,
         IAuthenticationProvider authentication,
-        string baseUrl
+        Uri? baseUrl
     )
     {
         ArgumentNullException.ThrowIfNull(http);
-        ArgumentException.ThrowIfNullOrWhiteSpace(baseUrl);
         return new KickApiClient(
             new HttpClientRequestAdapter(authentication, httpClient: http)
             {
-                BaseUrl = baseUrl.TrimEnd('/'),
+                BaseUrl = (baseUrl ?? KickClientOptions.DefaultApiBaseUrl).OriginalString.TrimEnd(
+                    '/'
+                ),
             }
         );
     }

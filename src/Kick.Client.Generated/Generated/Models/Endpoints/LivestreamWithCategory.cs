@@ -9,11 +9,9 @@ namespace Kick.Client.Generated.Models.Endpoints
 {
     [global::System.CodeDom.Compiler.GeneratedCode("Kiota", "1.0.0")]
     #pragma warning disable CS1591
-    public partial class LivestreamWithCategory : IAdditionalDataHolder, IParsable
+    public partial class LivestreamWithCategory : IParsable
     #pragma warning restore CS1591
     {
-        /// <summary>Stores additional data not described in the OpenAPI description found when deserializing. Can be used for serialization as well.</summary>
-        public IDictionary<string, object> AdditionalData { get; set; }
         /// <summary>The broadcaster_user_id property</summary>
         public int? BroadcasterUserId { get; set; }
         /// <summary>The category property</summary>
@@ -87,13 +85,6 @@ namespace Kick.Client.Generated.Models.Endpoints
         /// <summary>The viewer_count property</summary>
         public int? ViewerCount { get; set; }
         /// <summary>
-        /// Instantiates a new <see cref="global::Kick.Client.Generated.Models.Endpoints.LivestreamWithCategory"/> and sets the default values.
-        /// </summary>
-        public LivestreamWithCategory()
-        {
-            AdditionalData = new Dictionary<string, object>();
-        }
-        /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
         /// <returns>A <see cref="global::Kick.Client.Generated.Models.Endpoints.LivestreamWithCategory"/></returns>
@@ -144,7 +135,6 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteStringValue("stream_title", StreamTitle);
             writer.WriteStringValue("thumbnail", Thumbnail);
             writer.WriteIntValue("viewer_count", ViewerCount);
-            writer.WriteAdditionalData(AdditionalData);
         }
     }
 }

@@ -106,7 +106,25 @@ public sealed class KickWebhookHandlerTests(TestContext testContext)
         Assert.IsTrue(result.IsAuthenticated);
         Assert.AreEqual(known, result.IsKnownEvent);
         Assert.IsNull(result.Event);
-        Assert.Contains(type, result.FailureReason!);
+        Assert.Contains(type, result.FailureReason ?? string.Empty);
+    }
+
+    [TestMethod]
+    public async Task HandleAsync_SignatureNotRequired_ReadsTheEventAsUnauthenticated()
+    {
+        using var other = RSA.Create(2048);
+        using KickPublicKeyProvider keys = new(_ => throw new HttpRequestException("offline"));
+
+        WebhookHandleResult<KickWebhookEvent> result = await HandleAsync(
+            keys,
+            other,
+            Follow,
+            options: new KickWebhookOptions { RequireValidSignature = false }
+        );
+
+        Assert.IsFalse(result.IsAuthenticated);
+        Assert.IsNotNull(result.Event);
+        Assert.AreEqual(200, result.Response.StatusCode);
     }
 
     private static string Pem(RSA key) => key.ExportSubjectPublicKeyInfoPem();
@@ -115,13 +133,14 @@ public sealed class KickWebhookHandlerTests(TestContext testContext)
         KickPublicKeyProvider keys,
         RSA signer,
         string body,
-        string type = KickEventTypes.ChannelFollowed
+        string type = KickEventTypes.ChannelFollowed,
+        KickWebhookOptions? options = null
     )
     {
-        const string id = "01KBHE78QE4HZY1617DK5FC7YD";
-        const string sentAt = "2026-01-14T16:08:06Z";
+        const string Id = "01KBHE78QE4HZY1617DK5FC7YD";
+        const string SentAt = "2026-01-14T16:08:06Z";
         byte[] signature = signer.SignData(
-            Encoding.UTF8.GetBytes($"{id}.{sentAt}.{body}"),
+            Encoding.UTF8.GetBytes($"{Id}.{SentAt}.{body}"),
             HashAlgorithmName.SHA256,
             RSASignaturePadding.Pkcs1
         );
@@ -129,17 +148,22 @@ public sealed class KickWebhookHandlerTests(TestContext testContext)
         {
             Method = "POST",
             Path = "/kick",
+            ContentType = "application/json",
             Headers = new Dictionary<string, string[]>(StringComparer.OrdinalIgnoreCase)
             {
-                [KickWebhookHeaders.MessageId] = [id],
-                [KickWebhookHeaders.MessageTimestamp] = [sentAt],
+                [KickWebhookHeaders.MessageId] = [Id],
+                [KickWebhookHeaders.MessageTimestamp] = [SentAt],
                 [KickWebhookHeaders.EventType] = [type],
                 [KickWebhookHeaders.EventVersion] = ["1"],
                 [KickWebhookHeaders.Signature] = [Convert.ToBase64String(signature)],
             },
             Body = Encoding.UTF8.GetBytes(body),
         };
-        return new KickWebhookHandler(keys).HandleAsync(request, testContext.CancellationToken);
+        return new KickWebhookHandler(keys).HandleAsync(
+            request,
+            options ?? new KickWebhookOptions(),
+            testContext.CancellationToken
+        );
     }
 
     private sealed class ManualClock : TimeProvider

@@ -133,7 +133,7 @@ public sealed class KickWebhookHandler(KickPublicKeyProvider publicKeys)
         }
     }
 
-    private static IKickWebhookPayload? PayloadOf(string eventType, ReadOnlySpan<byte> body) =>
+    private static KickWebhookPayload? PayloadOf(string eventType, ReadOnlySpan<byte> body) =>
         eventType switch
         {
             KickEventTypes.ChatMessageSent => JsonSerializer.Deserialize(

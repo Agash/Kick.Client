@@ -3,12 +3,8 @@ using System.Text.Json.Serialization;
 namespace Kick.Client.Webhooks;
 
 /// <summary>Payload for a <see cref="KickEventTypes.LivestreamStatusUpdated"/> event.</summary>
-public sealed class KickLivestreamStatusPayload : IKickWebhookPayload
+public sealed class KickLivestreamStatusPayload : KickWebhookPayload
 {
-    /// <summary>Gets the broadcaster whose livestream status changed.</summary>
-    [JsonPropertyName("broadcaster")]
-    public KickWebhookUser? Broadcaster { get; init; }
-
     /// <summary>Gets a value indicating whether the stream is currently live; <see langword="false"/> if it has ended.</summary>
     [JsonPropertyName("is_live")]
     public bool IsLive { get; init; }

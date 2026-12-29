@@ -95,6 +95,12 @@ public sealed class KickWebhookHandlerTests(TestContext testContext)
 
     [TestMethod]
     [DataRow("channel.followed", "{\"follower\":5}", true)]
+    [DataRow(
+        "channel.followed",
+        """{"follower":{"user_id":1,"user_id":2}}""",
+        true,
+        DisplayName = "A key twice"
+    )]
     [DataRow("channel.something.new", "{}", false)]
     public async Task HandleAsync_PayloadNotUsable_SaysWhy(string type, string body, bool known)
     {

@@ -27,5 +27,5 @@ public sealed class KickWebhookEvent
     /// <summary>
     /// Gets the payload, one of the <c>Kick*Payload</c> types, as <see cref="EventType"/> says.
     /// </summary>
-    public required IKickWebhookPayload Payload { get; init; }
+    public required KickWebhookPayload Payload { get; init; }
 }

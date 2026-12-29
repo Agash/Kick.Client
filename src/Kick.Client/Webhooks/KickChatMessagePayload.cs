@@ -3,15 +3,11 @@ using System.Text.Json.Serialization;
 namespace Kick.Client.Webhooks;
 
 /// <summary>Payload for a <see cref="KickEventTypes.ChatMessageSent"/> event.</summary>
-public sealed class KickChatMessagePayload : IKickWebhookPayload
+public sealed class KickChatMessagePayload : KickWebhookPayload
 {
     /// <summary>Gets unique identifier for the chat message.</summary>
     [JsonPropertyName("message_id")]
     public string MessageId { get; init; } = string.Empty;
-
-    /// <summary>Gets the channel broadcaster the message was sent in, if present.</summary>
-    [JsonPropertyName("broadcaster")]
-    public KickWebhookUser? Broadcaster { get; init; }
 
     /// <summary>Gets the user who sent the message.</summary>
     [JsonPropertyName("sender")]

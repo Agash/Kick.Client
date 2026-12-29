@@ -3,12 +3,8 @@ using System.Text.Json.Serialization;
 namespace Kick.Client.Webhooks;
 
 /// <summary>Payload for a <see cref="KickEventTypes.KicksGifted"/> event.</summary>
-public sealed class KickKicksGiftedPayload : IKickWebhookPayload
+public sealed class KickKicksGiftedPayload : KickWebhookPayload
 {
-    /// <summary>Gets the channel broadcaster in whose channel the KICKs were gifted.</summary>
-    [JsonPropertyName("broadcaster")]
-    public KickWebhookUser? Broadcaster { get; init; }
-
     /// <summary>Gets the user who sent the KICKs gift.</summary>
     [JsonPropertyName("sender")]
     public required KickWebhookUser Sender { get; init; }

@@ -3,7 +3,7 @@ using System.Text.Json.Serialization;
 namespace Kick.Client.Webhooks;
 
 /// <summary>Payload for a <see cref="KickEventTypes.RewardRedemptionUpdated"/> event.</summary>
-public sealed class KickRewardRedemptionPayload : IKickWebhookPayload
+public sealed class KickRewardRedemptionPayload : KickWebhookPayload
 {
     /// <summary>Gets unique identifier for the redemption.</summary>
     [JsonPropertyName("id")]
@@ -28,8 +28,4 @@ public sealed class KickRewardRedemptionPayload : IKickWebhookPayload
     /// <summary>Gets the viewer who redeemed the reward.</summary>
     [JsonPropertyName("redeemer")]
     public required KickWebhookUser Redeemer { get; init; }
-
-    /// <summary>Gets the channel broadcaster whose reward was redeemed.</summary>
-    [JsonPropertyName("broadcaster")]
-    public KickWebhookUser? Broadcaster { get; init; }
 }

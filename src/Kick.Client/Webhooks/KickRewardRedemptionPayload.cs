@@ -13,9 +13,9 @@ public sealed class KickRewardRedemptionPayload : KickWebhookPayload
     [JsonPropertyName("user_input")]
     public string? UserInput { get; init; }
 
-    /// <summary>Gets current status of the redemption (<c>pending</c>, <c>accepted</c> or <c>rejected</c>).</summary>
+    /// <summary>Gets how far the redemption is.</summary>
     [JsonPropertyName("status")]
-    public string Status { get; init; } = string.Empty;
+    public KickRedemptionStatus Status { get; init; }
 
     /// <summary>Gets UTC timestamp when the reward was redeemed.</summary>
     [JsonPropertyName("redeemed_at")]

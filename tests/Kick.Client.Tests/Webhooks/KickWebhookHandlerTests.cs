@@ -12,6 +12,10 @@ public sealed class KickWebhookHandlerTests(TestContext testContext)
         {"broadcaster":{"is_anonymous":false,"user_id":123456789,"username":"broadcaster_name","channel_slug":"broadcaster_channel","identity":null},"follower":{"is_anonymous":false,"user_id":987654321,"username":"follower_name","channel_slug":"follower_channel","identity":null}}
         """;
 
+    private const string Redemption = """
+        {"id":"r-1","user_input":"hi","status":"STATUS","redeemed_at":"2026-01-02T03:04:05Z","reward":{"id":"w-1","title":"Hydrate","cost":100,"description":"Drink"},"redeemer":{"is_anonymous":false,"user_id":5,"username":"fan","channel_slug":"fan"},"broadcaster":{"is_anonymous":false,"user_id":1,"username":"streamer","channel_slug":"streamer"}}
+        """;
+
     [TestMethod]
     public async Task HandleAsync_SignedByKick_ReturnsTheEvent()
     {
@@ -26,6 +30,35 @@ public sealed class KickWebhookHandlerTests(TestContext testContext)
             result.Event.Payload
         );
         Assert.AreEqual("follower_name", payload.Follower.Username);
+    }
+
+    [TestMethod]
+    [DataRow("pending", KickRedemptionStatus.Pending)]
+    [DataRow("accepted", KickRedemptionStatus.Accepted)]
+    [DataRow("rejected", KickRedemptionStatus.Rejected)]
+    [DataRow("expired", KickRedemptionStatus.Unknown)]
+    [DataRow("2", KickRedemptionStatus.Unknown)]
+    public async Task HandleAsync_Redemption_ReadsAStatusEvenWhenItIsNew(
+        string status,
+        KickRedemptionStatus expected
+    )
+    {
+        using var kick = RSA.Create(2048);
+        using KickPublicKeyProvider keys = new(_ => Task.FromResult(Pem(kick)));
+        string body = Redemption.Replace("STATUS", status, StringComparison.Ordinal);
+
+        WebhookHandleResult<KickWebhookEvent> result = await HandleAsync(
+            keys,
+            kick,
+            body,
+            KickEventTypes.RewardRedemptionUpdated
+        );
+
+        Assert.IsNotNull(result.Event);
+        KickRewardRedemptionPayload payload = Assert.IsInstanceOfType<KickRewardRedemptionPayload>(
+            result.Event.Payload
+        );
+        Assert.AreEqual(expected, payload.Status);
     }
 
     [TestMethod]

@@ -28,11 +28,11 @@ builder.Services.AddKickClient(
     oauth,
     tokenRefreshed: (services, token, ct) => services.GetRequiredService<TokenStore>().SaveAsync(token, ct));
 
-string verifier = KickPkceFlowHelper.GenerateCodeVerifier();
-Uri address = KickPkceFlowHelper.BuildAuthorizationUrl(oauth, KickPkceFlowHelper.DeriveCodeChallenge(verifier), state);
+KickAuthorization signIn = KickAuthorization.Create(oauth);
 ```
 
-Open `address` in the user's browser and pass the code Kick returns to `KickOAuthClient.ExchangeCodeAsync(code, verifier)`.
+Open `signIn.Address` in the user's browser. Kick returns a code with `signIn.State`; pass the code to
+`KickOAuthClient.ExchangeCodeAsync(code, signIn.CodeVerifier)`.
 The client then renews the token before it expires. Kick issues a new refresh token each time, so store the token in
 `tokenRefreshed` and give it back with `SetToken` after a restart. For requests without a user, `GetAppTokenAsync` signs
 the app itself in.

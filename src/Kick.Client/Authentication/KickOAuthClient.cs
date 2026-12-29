@@ -16,9 +16,9 @@ public sealed class KickOAuthClient : IDisposable
     private readonly Uri _revocationEndpoint;
     private readonly Uri _introspectionEndpoint;
     private readonly TimeProvider _timeProvider;
-    private readonly Func<KickTokenResponse, CancellationToken, Task>? _tokenRefreshed;
+    private readonly Func<KickToken, CancellationToken, Task>? _tokenRefreshed;
     private readonly SemaphoreSlim _refreshGate = new(1, 1);
-    private KickTokenResponse? _currentToken;
+    private KickToken? _currentToken;
     private bool _isAppToken;
 
     /// <summary>
@@ -37,7 +37,7 @@ public sealed class KickOAuthClient : IDisposable
         KickOAuthOptions options,
         Uri? oAuthBaseUrl = null,
         TimeProvider? timeProvider = null,
-        Func<KickTokenResponse, CancellationToken, Task>? tokenRefreshed = null
+        Func<KickToken, CancellationToken, Task>? tokenRefreshed = null
     )
     {
         ArgumentNullException.ThrowIfNull(http);
@@ -84,8 +84,7 @@ public sealed class KickOAuthClient : IDisposable
                 );
             }
 
-            KickTokenResponse token = await RefreshTokenAsync(refreshToken, ct)
-                .ConfigureAwait(false);
+            KickToken token = await RefreshTokenAsync(refreshToken, ct).ConfigureAwait(false);
             _currentToken = token;
             if (_tokenRefreshed is not null)
             {
@@ -104,7 +103,7 @@ public sealed class KickOAuthClient : IDisposable
     /// Seeds the client with a previously-obtained token (e.g., restored from persisted storage).
     /// After calling this method, <see cref="GetAccessTokenAsync"/> will return or auto-refresh the token.
     /// </summary>
-    public void SetToken(KickTokenResponse token)
+    public void SetToken(KickToken token)
     {
         ArgumentNullException.ThrowIfNull(token);
         _currentToken = token;
@@ -112,7 +111,7 @@ public sealed class KickOAuthClient : IDisposable
     }
 
     /// <summary>Exchanges an authorization code (PKCE) for an access + refresh token pair.</summary>
-    public async Task<KickTokenResponse> ExchangeCodeAsync(
+    public async Task<KickToken> ExchangeCodeAsync(
         string code,
         string codeVerifier,
         CancellationToken ct = default
@@ -140,7 +139,7 @@ public sealed class KickOAuthClient : IDisposable
     }
 
     /// <summary>Obtains an app access token via client_credentials grant.</summary>
-    public async Task<KickTokenResponse> GetAppTokenAsync(CancellationToken ct = default)
+    public async Task<KickToken> GetAppTokenAsync(CancellationToken ct = default)
     {
         if (_options.ClientSecret is null)
         {
@@ -228,14 +227,11 @@ public sealed class KickOAuthClient : IDisposable
     public void Dispose() => _refreshGate.Dispose();
 
     private string? UsableToken() =>
-        _currentToken is { } token && token.ExpiresAtUtc > _timeProvider.GetUtcNow().AddMinutes(2)
+        _currentToken is { } token && token.ExpiresAt > _timeProvider.GetUtcNow().AddMinutes(2)
             ? token.AccessToken
             : null;
 
-    private async Task<KickTokenResponse> RefreshTokenAsync(
-        string refreshToken,
-        CancellationToken ct
-    )
+    private async Task<KickToken> RefreshTokenAsync(string refreshToken, CancellationToken ct)
     {
         Dictionary<string, string> form = new(StringComparer.Ordinal)
         {
@@ -251,7 +247,7 @@ public sealed class KickOAuthClient : IDisposable
         return await PostTokenFormAsync(form, ct).ConfigureAwait(false);
     }
 
-    private async Task<KickTokenResponse> PostTokenFormAsync(
+    private async Task<KickToken> PostTokenFormAsync(
         Dictionary<string, string> form,
         CancellationToken ct
     )
@@ -262,15 +258,10 @@ public sealed class KickOAuthClient : IDisposable
             .ConfigureAwait(false);
         _ = response.EnsureSuccessStatusCode();
 
-        KickTokenResponse token = await response
-            .Content.ReadFromJsonAsync(KickJsonContext.Default.KickTokenResponse, ct)
+        KickTokenAnswer answer = await response
+            .Content.ReadFromJsonAsync(KickJsonContext.Default.KickTokenAnswer, ct)
             .ConfigureAwait(false)
             ?? throw new JsonException("Kick answered the token request with null.");
-        DateTimeOffset now = _timeProvider.GetUtcNow();
-        token.ExpiresAtUtc = now.AddSeconds(token.ExpiresInSeconds);
-        token.RefreshExpiresAtUtc = token.RefreshExpiresInSeconds is int seconds
-            ? now.AddSeconds(seconds)
-            : null;
-        return token;
+        return answer.ToToken(_timeProvider.GetUtcNow());
     }
 }

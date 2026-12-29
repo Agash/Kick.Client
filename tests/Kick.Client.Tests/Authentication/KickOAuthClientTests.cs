@@ -93,14 +93,14 @@ public sealed class KickOAuthClientTests(TestContext testContext)
         using RecordingHandler handler = new(HttpStatusCode.OK, TokenJson);
         using KickOAuthClient client = Create(handler);
 
-        KickTokenResponse token = await client.ExchangeCodeAsync(
+        KickToken token = await client.ExchangeCodeAsync(
             "code",
             "verifier",
             testContext.CancellationToken
         );
 
-        Assert.AreEqual(FixedClock.Now.AddHours(2), token.ExpiresAtUtc);
-        Assert.AreEqual(FixedClock.Now.AddDays(30), token.RefreshExpiresAtUtc);
+        Assert.AreEqual(FixedClock.Now.AddHours(2), token.ExpiresAt);
+        Assert.AreEqual(FixedClock.Now.AddDays(30), token.RefreshExpiresAt);
     }
 
     [TestMethod]
@@ -123,11 +123,11 @@ public sealed class KickOAuthClientTests(TestContext testContext)
             }
         );
         client.SetToken(
-            new KickTokenResponse
+            new KickToken
             {
                 AccessToken = "old",
                 RefreshToken = "old-refresh",
-                ExpiresAtUtc = FixedClock.Now,
+                ExpiresAt = FixedClock.Now,
             }
         );
 
@@ -175,11 +175,11 @@ public sealed class KickOAuthClientTests(TestContext testContext)
 
     private static void SeedToken(KickOAuthClient client) =>
         client.SetToken(
-            new KickTokenResponse
+            new KickToken
             {
                 AccessToken = "access",
                 RefreshToken = "refresh",
-                ExpiresAtUtc = FixedClock.Now.AddHours(1),
+                ExpiresAt = FixedClock.Now.AddHours(1),
             }
         );
 

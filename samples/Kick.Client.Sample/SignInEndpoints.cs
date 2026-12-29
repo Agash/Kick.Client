@@ -11,31 +11,27 @@ internal static class SignInEndpoints
 {
     public static void MapSignIn(this IEndpointRouteBuilder endpoints, KickOAuthOptions oauth)
     {
-        // One sign-in at a time is enough here. An app with several users keeps both values per browser session.
-        string verifier = KickPkceFlowHelper.GenerateCodeVerifier();
-        string state = Guid.NewGuid().ToString("N");
-        string address = KickPkceFlowHelper
-            .BuildAuthorizationUrl(oauth, KickPkceFlowHelper.DeriveCodeChallenge(verifier), state)
-            .AbsoluteUri;
+        // One sign-in at a time is enough here. An app with several users keeps one per browser session.
+        var signIn = KickAuthorization.Create(oauth);
 
-        _ = endpoints.MapGet("/", () => Results.Redirect(address));
+        _ = endpoints.MapGet("/", () => Results.Redirect(signIn.Address.AbsoluteUri));
         _ = endpoints.MapGet(
             "/oauth/callback",
             async (
                 string code,
                 [FromQuery(Name = "state")] string returnedState,
-                KickOAuthClient signIn,
+                KickOAuthClient client,
                 KickApiClient api,
                 KickSubscriptionClient subscriptions,
                 CancellationToken cancellationToken
             ) =>
             {
-                if (returnedState != state)
+                if (returnedState != signIn.State)
                 {
                     return Results.BadRequest("This sign-in was not started here.");
                 }
 
-                _ = await signIn.ExchangeCodeAsync(code, verifier, cancellationToken);
+                _ = await client.ExchangeCodeAsync(code, signIn.CodeVerifier, cancellationToken);
                 return Results.Text(await SubscribeAsync(api, subscriptions, cancellationToken));
             }
         );

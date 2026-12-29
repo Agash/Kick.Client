@@ -27,7 +27,7 @@ public static class KickClientServiceExtensions
         this IServiceCollection services,
         KickOAuthOptions? oauthOptions = null,
         KickClientOptions? options = null,
-        Func<IServiceProvider, KickTokenResponse, CancellationToken, Task>? tokenRefreshed = null
+        Func<IServiceProvider, KickToken, CancellationToken, Task>? tokenRefreshed = null
     )
     {
         ArgumentNullException.ThrowIfNull(services);

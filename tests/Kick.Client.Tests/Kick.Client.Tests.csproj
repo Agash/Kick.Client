@@ -12,5 +12,6 @@
 
   <ItemGroup>
     <ProjectReference Include="../../src/Kick.Client/Kick.Client.csproj" />
+    <ProjectReference Include="../../src/Kick.Client.DependencyInjection/Kick.Client.DependencyInjection.csproj" />
   </ItemGroup>
 </Project>

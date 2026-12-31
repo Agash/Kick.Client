@@ -3,13 +3,27 @@ using Kick.Client.Authentication;
 using Kick.Client.Generated;
 using Kick.Client.Webhooks;
 using Microsoft.Extensions.DependencyInjection;
+using Microsoft.Kiota.Http.HttpClientLibrary;
 
 namespace Kick.Client.DependencyInjection;
 
 /// <summary><see cref="IServiceCollection"/> extensions for registering Kick client services.</summary>
 public static class KickClientServiceExtensions
 {
-    private const string HttpClientName = "Kick.Client";
+    /// <summary>
+    /// The name of the HTTP client the API is called with. It repeats a request when Kick is busy. Configure it further
+    /// (proxy, primary handler) with <c>AddHttpClient</c> after <see cref="AddKickClient"/>.
+    /// </summary>
+    public const string ApiHttpClientName = "Kick.Client.Api";
+
+    /// <summary>
+    /// The name of the HTTP client that signs in and reads the public key webhooks are verified with. It repeats
+    /// nothing: a refresh token works once, and a webhook waits for the key.
+    /// </summary>
+    public const string HttpClientName = "Kick.Client";
+
+    // Singletons keep their HttpClient, so the connections are renewed instead of the handler to follow DNS changes.
+    private static readonly TimeSpan _connectionLifetime = TimeSpan.FromMinutes(2);
 
     /// <summary>
     /// Registers <see cref="KickOAuthClient"/>, the generated <see cref="KickApiClient"/> signed in through it,
@@ -33,7 +47,19 @@ public static class KickClientServiceExtensions
         ArgumentNullException.ThrowIfNull(services);
         KickClientOptions addresses = options ?? new KickClientOptions();
 
-        _ = services.AddHttpClient(HttpClientName);
+        _ = AddClient(services, HttpClientName);
+        _ = AddClient(services, ApiHttpClientName)
+            .ConfigureAdditionalHttpMessageHandlers(
+                static (handlers, _) =>
+                {
+                    foreach (
+                        DelegatingHandler handler in KiotaClientFactory.CreateDefaultHandlers()
+                    )
+                    {
+                        handlers.Add(handler);
+                    }
+                }
+            );
         _ = services.AddSingleton(addresses);
         _ = services.AddSingleton(provider =>
             KickPublicKeyProvider.FromApi(
@@ -68,7 +94,7 @@ public static class KickClientServiceExtensions
         ));
         _ = services.AddSingleton(provider =>
             KickApiClientFactory.Create(
-                CreateHttpClient(provider),
+                CreateHttpClient(provider, ApiHttpClientName),
                 provider.GetRequiredService<KickOAuthClient>(),
                 addresses.ApiBaseUrl
             )
@@ -77,6 +103,16 @@ public static class KickClientServiceExtensions
         return services;
     }
 
-    private static HttpClient CreateHttpClient(IServiceProvider provider) =>
-        provider.GetRequiredService<IHttpClientFactory>().CreateClient(HttpClientName);
+    private static IHttpClientBuilder AddClient(IServiceCollection services, string name) =>
+        services
+            .AddHttpClient(name)
+            .UseSocketsHttpHandler(
+                static (handler, _) => handler.PooledConnectionLifetime = _connectionLifetime
+            )
+            .SetHandlerLifetime(Timeout.InfiniteTimeSpan);
+
+    private static HttpClient CreateHttpClient(
+        IServiceProvider provider,
+        string name = HttpClientName
+    ) => provider.GetRequiredService<IHttpClientFactory>().CreateClient(name);
 }

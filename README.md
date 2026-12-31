@@ -77,10 +77,10 @@ Outside ASP.NET Core, read the request into a `WebhookRequest` and call `KickWeb
 
 ```bash
 dotnet test --solution Kick.Client.slnx
-tools/regenerate-client.sh
+dotnet run tools/RegenerateClient.cs
 ```
 
-`regenerate-client.sh` (or `.ps1`) downloads Kick's contract, adds the endpoints Kick documents without publishing them
+The script downloads Kick's contract, adds the endpoints Kick documents without publishing them
 (`openapi/kick-drops.json`) and generates the client. It needs Node.js.
 
 [The sample](samples/Kick.Client.Sample) signs in, subscribes and prints every webhook.

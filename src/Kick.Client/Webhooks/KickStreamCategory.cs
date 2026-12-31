@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
 namespace Kick.Client.Webhooks;
@@ -7,13 +8,18 @@ public sealed class KickStreamCategory
 {
     /// <summary>Gets unique numeric identifier of the category.</summary>
     [JsonPropertyName("id")]
-    public int Id { get; init; }
+    public long Id { get; init; }
 
     /// <summary>Gets display name of the category.</summary>
+    [AllowNull]
     [JsonPropertyName("name")]
-    public string Name { get; init; } = string.Empty;
+    public string Name
+    {
+        get => field ?? string.Empty;
+        init;
+    }
 
     /// <summary>Gets URL of the category thumbnail image, if available.</summary>
     [JsonPropertyName("thumbnail")]
-    public string? Thumbnail { get; init; }
+    public Uri? Thumbnail { get; init; }
 }

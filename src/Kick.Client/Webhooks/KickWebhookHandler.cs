@@ -17,6 +17,12 @@ namespace Kick.Client.Webhooks;
 public sealed class KickWebhookHandler(KickPublicKeyProvider publicKeys)
     : WebhookHandler<KickWebhookEvent, KickWebhookOptions>
 {
+    // A repeated key fails: another reader of the same signed body could take the other value.
+    private static readonly JsonDocumentOptions _strict = new()
+    {
+        AllowDuplicateProperties = false,
+    };
+
     private readonly KickPublicKeyProvider _publicKeys = publicKeys
         ?? throw new ArgumentNullException(nameof(publicKeys));
 
@@ -38,7 +44,7 @@ public sealed class KickWebhookHandler(KickPublicKeyProvider publicKeys)
             || !DateTimeOffset.TryParse(
                 timestamp,
                 CultureInfo.InvariantCulture,
-                DateTimeStyles.RoundtripKind,
+                DateTimeStyles.AssumeUniversal,
                 out DateTimeOffset sentAt
             )
         )
@@ -101,33 +107,27 @@ public sealed class KickWebhookHandler(KickPublicKeyProvider publicKeys)
     {
         try
         {
-            return PayloadOf(eventType, request.Body.Span) is { } payload
-                ? WebhookHandleResult.Accepted(
-                    new KickWebhookEvent
-                    {
-                        MessageId = messageId,
-                        SubscriptionId = request.GetFirstHeaderValue(
-                            KickWebhookHeaders.SubscriptionId
-                        ) ?? string.Empty,
-                        EventType = eventType,
-                        EventVersion = request.GetFirstHeaderValue(KickWebhookHeaders.EventVersion)
-                            ?? "1",
-                        MessageTimestamp = sentAt,
-                        RawBody = request.Body,
-                        Payload = payload,
-                    }
-                )
-                : WebhookHandleResult.Unread<KickWebhookEvent>(
-                    $"The event type '{eventType}' is not known.",
-                    isKnownEvent: false,
-                    (int)HttpStatusCode.OK
-                );
+            KickWebhookPayload payload = PayloadOf(eventType, request.Body.Span)
+                ?? throw new JsonException("It is null.");
+            return WebhookHandleResult.Accepted(
+                new KickWebhookEvent
+                {
+                    MessageId = messageId,
+                    SubscriptionId = request.GetFirstHeaderValue(KickWebhookHeaders.SubscriptionId),
+                    EventType = eventType,
+                    EventVersion = VersionOf(request),
+                    MessageTimestamp = sentAt,
+                    RawBody = request.Body,
+                    Payload = payload,
+                },
+                isKnownEvent: payload is not KickUnknownPayload
+            );
         }
         catch (JsonException ex)
         {
             return WebhookHandleResult.Unread<KickWebhookEvent>(
                 $"The payload of '{eventType}' could not be read: {ex.Message}",
-                isKnownEvent: true,
+                isKnownEvent: KickEventTypes.All.Contains(eventType, StringComparer.Ordinal),
                 (int)HttpStatusCode.OK
             );
         }
@@ -170,8 +170,45 @@ public sealed class KickWebhookHandler(KickPublicKeyProvider publicKeys)
                 body,
                 KickJsonContext.Default.KickKicksGiftedPayload
             ),
-            _ => null,
+            _ => UnknownPayloadOf(body),
         };
+
+    private static KickUnknownPayload UnknownPayloadOf(ReadOnlySpan<byte> body)
+    {
+        var data = JsonElement.Parse(body, _strict);
+        return new KickUnknownPayload { Data = data, Broadcaster = BroadcasterOf(data) };
+    }
+
+    // Every documented event has a broadcaster. One of another shape is still in the data.
+    private static KickWebhookUser? BroadcasterOf(JsonElement data)
+    {
+        if (
+            data.ValueKind != JsonValueKind.Object
+            || !data.TryGetProperty("broadcaster", out JsonElement broadcaster)
+        )
+        {
+            return null;
+        }
+
+        try
+        {
+            return broadcaster.Deserialize(KickJsonContext.Default.KickWebhookUser);
+        }
+        catch (JsonException)
+        {
+            return null;
+        }
+    }
+
+    private static int? VersionOf(WebhookRequest request) =>
+        int.TryParse(
+            request.GetFirstHeaderValue(KickWebhookHeaders.EventVersion),
+            NumberStyles.None,
+            CultureInfo.InvariantCulture,
+            out int version
+        )
+            ? version
+            : null;
 
     private static bool Verify(byte[] signedContent, byte[] signature, string publicKeyPem)
     {

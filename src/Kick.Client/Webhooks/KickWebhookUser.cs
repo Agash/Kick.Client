@@ -23,7 +23,7 @@ public sealed class KickWebhookUser
 
     /// <summary>Gets URL of the user's profile picture.</summary>
     [JsonPropertyName("profile_picture")]
-    public string? ProfilePicture { get; init; }
+    public Uri? ProfilePicture { get; init; }
 
     /// <summary>Gets the URL slug for the user's channel (e.g. <c>my_channel</c>).</summary>
     [JsonPropertyName("channel_slug")]

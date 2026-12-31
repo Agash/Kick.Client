@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
 namespace Kick.Client.Webhooks;
@@ -6,10 +7,20 @@ namespace Kick.Client.Webhooks;
 public sealed class KickEmote
 {
     /// <summary>Gets the unique identifier of the emote.</summary>
+    [AllowNull]
     [JsonPropertyName("emote_id")]
-    public string EmoteId { get; init; } = string.Empty;
+    public string EmoteId
+    {
+        get => field ?? string.Empty;
+        init;
+    }
 
     /// <summary>Gets character positions within the message text where the emote appears.</summary>
+    [AllowNull]
     [JsonPropertyName("positions")]
-    public IReadOnlyList<KickEmotePosition>? Positions { get; init; }
+    public IReadOnlyList<KickEmotePosition> Positions
+    {
+        get => field ?? [];
+        init;
+    }
 }

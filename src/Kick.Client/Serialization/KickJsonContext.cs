@@ -9,14 +9,17 @@ namespace Kick.Client.Serialization;
 [JsonSourceGenerationOptions(
     AllowDuplicateProperties = false,
     Converters = [
+        typeof(AddressConverter),
         typeof(LenientEnumConverter<KickRedemptionStatus>),
         typeof(LenientEnumConverter<KickTokenType>),
+        typeof(SecondsConverter),
     ],
     RespectNullableAnnotations = true,
     RespectRequiredConstructorParameters = true
 )]
 [JsonSerializable(typeof(KickTokenInfoResponse))]
 [JsonSerializable(typeof(KickTokenAnswer))]
+[JsonSerializable(typeof(KickWebhookUser))]
 [JsonSerializable(typeof(KickChatMessagePayload))]
 [JsonSerializable(typeof(KickChannelFollowedPayload))]
 [JsonSerializable(typeof(KickSubscriptionPayload))]

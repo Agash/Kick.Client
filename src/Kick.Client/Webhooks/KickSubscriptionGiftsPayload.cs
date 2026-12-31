@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
 namespace Kick.Client.Webhooks;
@@ -10,8 +11,13 @@ public sealed class KickSubscriptionGiftsPayload : KickWebhookPayload
     public required KickWebhookUser Gifter { get; init; }
 
     /// <summary>Gets the users who received the gifted subscriptions.</summary>
+    [AllowNull]
     [JsonPropertyName("giftees")]
-    public IReadOnlyList<KickWebhookUser>? Giftees { get; init; }
+    public IReadOnlyList<KickWebhookUser> Giftees
+    {
+        get => field ?? [];
+        init;
+    }
 
     /// <summary>Gets UTC timestamp when the gifts were sent.</summary>
     [JsonPropertyName("created_at")]

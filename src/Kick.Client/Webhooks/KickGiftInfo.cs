@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
 namespace Kick.Client.Webhooks;
@@ -10,8 +11,13 @@ public sealed class KickGiftInfo
     public int Amount { get; init; }
 
     /// <summary>Gets display name of the gift item.</summary>
+    [AllowNull]
     [JsonPropertyName("name")]
-    public string Name { get; init; } = string.Empty;
+    public string Name
+    {
+        get => field ?? string.Empty;
+        init;
+    }
 
     /// <summary>Gets type identifier for the gift, if applicable.</summary>
     [JsonPropertyName("type")]
@@ -25,7 +31,7 @@ public sealed class KickGiftInfo
     [JsonPropertyName("message")]
     public string? Message { get; init; }
 
-    /// <summary>Gets duration in seconds that the gift is pinned in chat, if applicable.</summary>
+    /// <summary>Gets how long the gift is pinned in chat, if it is.</summary>
     [JsonPropertyName("pinned_time_seconds")]
-    public int? PinnedTimeSeconds { get; init; }
+    public TimeSpan? PinnedTime { get; init; }
 }

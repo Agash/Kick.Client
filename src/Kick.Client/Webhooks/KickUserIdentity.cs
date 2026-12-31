@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
 namespace Kick.Client.Webhooks;
@@ -10,6 +11,11 @@ public sealed class KickUserIdentity
     public string? UsernameColor { get; init; }
 
     /// <summary>Gets the list of chat badges currently displayed for the user.</summary>
+    [AllowNull]
     [JsonPropertyName("badges")]
-    public IReadOnlyList<KickBadge>? Badges { get; init; }
+    public IReadOnlyList<KickBadge> Badges
+    {
+        get => field ?? [];
+        init;
+    }
 }

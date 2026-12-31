@@ -134,7 +134,7 @@ public sealed class KickWebhookHandlerTests(TestContext testContext)
         true,
         DisplayName = "A key twice"
     )]
-    [DataRow("channel.something.new", "{}", false)]
+    [DataRow("channel.something.new", "{", false)]
     public async Task HandleAsync_PayloadNotUsable_SaysWhy(string type, string body, bool known)
     {
         using var kick = RSA.Create(2048);
@@ -146,6 +146,82 @@ public sealed class KickWebhookHandlerTests(TestContext testContext)
         Assert.AreEqual(known, result.IsKnownEvent);
         Assert.IsNull(result.Event);
         Assert.Contains(type, result.FailureReason ?? string.Empty);
+    }
+
+    [TestMethod]
+    [DataRow("""{"broadcaster":{"user_id":7},"points":3}""", 7L)]
+    [DataRow("""{"broadcaster":"me","points":3}""", null)]
+    [DataRow("[3]", null)]
+    public async Task HandleAsync_NewEventType_HandsOnWhatKickSent(string body, long? broadcaster)
+    {
+        using var kick = RSA.Create(2048);
+        using KickPublicKeyProvider keys = new(_ => Task.FromResult(Pem(kick)));
+
+        WebhookHandleResult<KickWebhookEvent> result = await HandleAsync(
+            keys,
+            kick,
+            body,
+            "channel.something.new"
+        );
+
+        Assert.IsTrue(result.IsAuthenticated);
+        Assert.IsFalse(result.IsKnownEvent);
+        Assert.IsNotNull(result.Event);
+        Assert.AreEqual("channel.something.new", result.Event.EventType);
+        KickUnknownPayload payload = Assert.IsInstanceOfType<KickUnknownPayload>(
+            result.Event.Payload
+        );
+        Assert.AreEqual(body, payload.Data.GetRawText());
+        long? userId = payload.Broadcaster?.UserId;
+        Assert.AreEqual(broadcaster, userId);
+    }
+
+    [TestMethod]
+    public async Task HandleAsync_GiftWithEmptyPicture_ReadsTimeAndNoAddress()
+    {
+        using var kick = RSA.Create(2048);
+        using KickPublicKeyProvider keys = new(_ => Task.FromResult(Pem(kick)));
+
+        WebhookHandleResult<KickWebhookEvent> result = await HandleAsync(
+            keys,
+            kick,
+            """{"sender":{"user_id":5000000000,"username":"fan","profile_picture":""},"gift":{"amount":500,"message":"w","pinned_time_seconds":600},"created_at":"2026-01-02T03:04:05Z"}""",
+            KickEventTypes.KicksGifted
+        );
+
+        Assert.IsNotNull(result.Event);
+        Assert.AreEqual(1, result.Event.EventVersion);
+        Assert.IsNull(result.Event.SubscriptionId);
+        KickKicksGiftedPayload payload = Assert.IsInstanceOfType<KickKicksGiftedPayload>(
+            result.Event.Payload
+        );
+        Assert.IsNull(payload.Sender.ProfilePicture);
+        Assert.AreEqual(5_000_000_000, payload.Sender.UserId);
+        Assert.AreEqual(TimeSpan.FromMinutes(10), payload.Gift.PinnedTime);
+        Assert.AreEqual(string.Empty, payload.Gift.Name);
+    }
+
+    [TestMethod]
+    public async Task HandleAsync_MessageWithoutEmotesAndBadges_HasEmptyLists()
+    {
+        using var kick = RSA.Create(2048);
+        using KickPublicKeyProvider keys = new(_ => Task.FromResult(Pem(kick)));
+
+        WebhookHandleResult<KickWebhookEvent> result = await HandleAsync(
+            keys,
+            kick,
+            """{"message_id":"m-1","sender":{"user_id":5,"profile_picture":"https://example.com/fan.jpg","identity":{"username_color":"#FF5733","badges":null}},"content":"hi","emotes":null,"created_at":"2026-01-02T03:04:05Z"}""",
+            KickEventTypes.ChatMessageSent
+        );
+
+        Assert.IsNotNull(result.Event);
+        KickChatMessagePayload message = Assert.IsInstanceOfType<KickChatMessagePayload>(
+            result.Event.Payload
+        );
+        Assert.IsEmpty(message.Emotes);
+        Assert.IsNotNull(message.Sender.Identity);
+        Assert.IsEmpty(message.Sender.Identity.Badges);
+        Assert.AreEqual(new Uri("https://example.com/fan.jpg"), message.Sender.ProfilePicture);
     }
 
     [TestMethod]

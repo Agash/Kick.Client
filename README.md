@@ -35,7 +35,7 @@ Open `signIn.Address` in the user's browser. Kick returns a code with `signIn.St
 `KickOAuthClient.ExchangeCodeAsync(code, signIn.CodeVerifier)`.
 The client then renews the token before it expires. Kick issues a new refresh token each time, so store the token in
 `tokenRefreshed` and give it back with `SetToken` after a restart. For requests without a user, `GetAppTokenAsync` signs
-the app itself in.
+the app itself in, in place of the user. An app that acts for several users has a `KickOAuthClient` for each.
 
 ## Call the API
 
@@ -64,7 +64,10 @@ KickSubscriptionClient subscriptions = app.Services.GetRequiredService<KickSubsc
 var results = await subscriptions.EnsureSubscribedAsync(KickEventTypes.All, broadcasterUserId);
 ```
 
-- The handler checks Kick's signature with the public key it reads from Kick.
+- `Payload` is one of the `Kick*Payload` types. An event type this version does not know arrives as `KickUnknownPayload`
+  with everything Kick sent.
+- The handler checks Kick's signature with the public key it reads from Kick. Kick documents no age limit for deliveries
+  and may repeat one: skip a `MessageId` you have already handled.
 - Kick drops a subscription whose deliveries fail for a day, and all of them when webhooks are switched off in the app's
   settings. Call `EnsureSubscribedAsync` at each start; it adds only what is missing.
 

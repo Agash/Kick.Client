@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
 namespace Kick.Client.Webhooks;
@@ -6,8 +7,13 @@ namespace Kick.Client.Webhooks;
 public sealed class KickReplyInfo
 {
     /// <summary>Gets unique identifier of the original message being replied to.</summary>
+    [AllowNull]
     [JsonPropertyName("message_id")]
-    public string MessageId { get; init; } = string.Empty;
+    public string MessageId
+    {
+        get => field ?? string.Empty;
+        init;
+    }
 
     /// <summary>Gets content of the original message, if provided.</summary>
     [JsonPropertyName("content")]

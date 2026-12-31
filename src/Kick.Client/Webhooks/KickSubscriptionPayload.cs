@@ -12,9 +12,9 @@ public sealed class KickSubscriptionPayload : KickWebhookPayload
     [JsonPropertyName("subscriber")]
     public required KickWebhookUser Subscriber { get; init; }
 
-    /// <summary>Gets subscription duration in months.</summary>
+    /// <summary>Gets how long the subscription lasts, in months.</summary>
     [JsonPropertyName("duration")]
-    public int Duration { get; init; }
+    public int DurationInMonths { get; init; }
 
     /// <summary>Gets UTC timestamp when the subscription was created or renewed.</summary>
     [JsonPropertyName("created_at")]

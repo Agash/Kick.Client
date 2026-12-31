@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Text.Json.Serialization;
 
 namespace Kick.Client.Webhooks;
@@ -6,8 +7,13 @@ namespace Kick.Client.Webhooks;
 public sealed class KickRewardRedemptionPayload : KickWebhookPayload
 {
     /// <summary>Gets unique identifier for the redemption.</summary>
+    [AllowNull]
     [JsonPropertyName("id")]
-    public string Id { get; init; } = string.Empty;
+    public string Id
+    {
+        get => field ?? string.Empty;
+        init;
+    }
 
     /// <summary>Gets optional text input provided by the viewer when redeeming the reward.</summary>
     [JsonPropertyName("user_input")]

@@ -13,7 +13,7 @@ namespace Kick.Client.Generated.Models.Endpoints
     #pragma warning restore CS1591
     {
         /// <summary>The broadcaster_user_id property</summary>
-        public int? BroadcasterUserId { get; set; }
+        public long? BroadcasterUserId { get; set; }
         /// <summary>To ban a user, don&apos;t include this field. To put a user in a timeout, include the timeout period in minutes.</summary>
         public int? Duration { get; set; }
         /// <summary>The reason property</summary>
@@ -25,7 +25,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public string Reason { get; set; }
 #endif
         /// <summary>The user_id property</summary>
-        public int? UserId { get; set; }
+        public long? UserId { get; set; }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -44,10 +44,10 @@ namespace Kick.Client.Generated.Models.Endpoints
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetIntValue(); } },
+                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetLongValue(); } },
                 { "duration", n => { Duration = n.GetIntValue(); } },
                 { "reason", n => { Reason = n.GetStringValue(); } },
-                { "user_id", n => { UserId = n.GetIntValue(); } },
+                { "user_id", n => { UserId = n.GetLongValue(); } },
             };
         }
         /// <summary>
@@ -57,10 +57,10 @@ namespace Kick.Client.Generated.Models.Endpoints
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("broadcaster_user_id", BroadcasterUserId);
+            writer.WriteLongValue("broadcaster_user_id", BroadcasterUserId);
             writer.WriteIntValue("duration", Duration);
             writer.WriteStringValue("reason", Reason);
-            writer.WriteIntValue("user_id", UserId);
+            writer.WriteLongValue("user_id", UserId);
         }
     }
 }

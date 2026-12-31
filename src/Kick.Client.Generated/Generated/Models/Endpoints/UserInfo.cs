@@ -13,7 +13,7 @@ namespace Kick.Client.Generated.Models.Endpoints
     #pragma warning restore CS1591
     {
         /// <summary>The user_id property</summary>
-        public int? UserId { get; set; }
+        public long? UserId { get; set; }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -32,7 +32,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "user_id", n => { UserId = n.GetIntValue(); } },
+                { "user_id", n => { UserId = n.GetLongValue(); } },
             };
         }
         /// <summary>
@@ -42,7 +42,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("user_id", UserId);
+            writer.WriteLongValue("user_id", UserId);
         }
     }
 }

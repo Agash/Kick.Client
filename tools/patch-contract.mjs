@@ -4,6 +4,8 @@
 //
 // Error answers declare "data" and "pagination" without a type and never fill them; they are left out.
 //
+// The query parameters declare ids as int64, the bodies give the same ids no format or uint64. All of them become int64.
+//
 // The OAuth endpoints are on another server; KickOAuthClient has them.
 //
 // The Drops API is documented at https://docs.kick.com but missing from the contract. openapi/kick-drops.json has it.
@@ -54,6 +56,22 @@ for (const { properties = {} } of Object.values(contract.components.schemas)) {
     }
   }
 }
+
+function widenIds(node) {
+  if (node === null || typeof node !== "object") {
+    return;
+  }
+
+  for (const [name, property] of Object.entries(node.properties ?? {})) {
+    if (property.type === "integer" && (name === "id" || name.endsWith("_id"))) {
+      property.format = "int64";
+    }
+  }
+
+  Object.values(node).forEach(widenIds);
+}
+
+widenIds(contract);
 
 if (merged === 0) {
   throw new Error("No response envelope found: the contract changed, check whether this step is still needed.");

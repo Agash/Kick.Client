@@ -13,7 +13,7 @@ namespace Kick.Client.Generated.Models.Endpoints
     #pragma warning restore CS1591
     {
         /// <summary>When using a user access token, this field will be ignored and the broadcaster user ID will be inferred from the user access token.When using an app access token, this field is required.</summary>
-        public int? BroadcasterUserId { get; set; }
+        public long? BroadcasterUserId { get; set; }
         /// <summary>The events property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -42,7 +42,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetIntValue(); } },
+                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetLongValue(); } },
                 { "events", n => { Events = n.GetCollectionOfObjectValues<global::Kick.Client.Generated.Models.Endpoints.Event>(global::Kick.Client.Generated.Models.Endpoints.Event.CreateFromDiscriminatorValue)?.AsList(); } },
                 { "method", n => { Method = n.GetEnumValue<global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams_method>(); } },
             };
@@ -54,7 +54,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("broadcaster_user_id", BroadcasterUserId);
+            writer.WriteLongValue("broadcaster_user_id", BroadcasterUserId);
             writer.WriteCollectionOfObjectValues<global::Kick.Client.Generated.Models.Endpoints.Event>("events", Events);
             writer.WriteEnumValue<global::Kick.Client.Generated.Models.Endpoints.PostEventsSubscriptionsParams_method>("method", Method);
         }

@@ -3047,7 +3047,8 @@
         "properties": {
           "id": {
             "example": 101,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "name": {
             "example": "Old School Runescape",
@@ -3078,7 +3079,8 @@
         "properties": {
           "id": {
             "example": 101,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "name": {
             "example": "Old School Runescape",
@@ -3095,7 +3097,8 @@
         "properties": {
           "id": {
             "example": 101,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "name": {
             "example": "Rust",
@@ -3218,11 +3221,13 @@
         "properties": {
           "broadcaster_user_id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "user_id": {
             "example": 333,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           }
         },
         "required": [
@@ -3295,7 +3300,8 @@
           },
           "broadcaster_user_id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "canceled_subscribers_count": {
             "example": 25,
@@ -3330,7 +3336,8 @@
           },
           "broadcaster_user_id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "created_at": {
             "example": "2021-01-01T00:00:00Z",
@@ -3386,7 +3393,8 @@
           },
           "user_id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           }
         },
         "type": "object"
@@ -3434,7 +3442,8 @@
           },
           "user_id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "username": {
             "example": "john-doe",
@@ -3447,7 +3456,8 @@
         "properties": {
           "id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "name": {
             "example": "My Stream Category",
@@ -3490,7 +3500,8 @@
         "properties": {
           "id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "profile_picture": {
             "example": "https://example.com/profile.jpg",
@@ -3578,14 +3589,16 @@
         "properties": {
           "broadcaster_user_id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "category": {
             "$ref": "#/components/schemas/endpoints.CategoryResponse"
           },
           "channel_id": {
             "example": 456,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "custom_tags": {
             "example": [
@@ -3800,7 +3813,8 @@
           "category_id": {
             "example": 123,
             "minimum": 1,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "custom_tags": {
             "example": [
@@ -3890,7 +3904,8 @@
         "properties": {
           "broadcaster_user_id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "content": {
             "example": "Pog",
@@ -3945,7 +3960,8 @@
           "broadcaster_user_id": {
             "description": "When using a user access token, this field will be ignored and the broadcaster user ID will be inferred from the user access token.\nWhen using an app access token, this field is required.",
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "events": {
             "items": {
@@ -3969,7 +3985,8 @@
         "properties": {
           "broadcaster_user_id": {
             "example": 123,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           },
           "duration": {
             "description": "To ban a user, don't include this field. To put a user in a timeout, include the timeout period in minutes.",
@@ -3985,7 +4002,8 @@
           },
           "user_id": {
             "example": 333,
-            "type": "integer"
+            "type": "integer",
+            "format": "int64"
           }
         },
         "required": [
@@ -4132,7 +4150,7 @@
         "properties": {
           "user_id": {
             "example": 123,
-            "format": "uint64",
+            "format": "int64",
             "type": "integer"
           }
         },

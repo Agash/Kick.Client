@@ -17,7 +17,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         /// <summary>The rank property</summary>
         public int? Rank { get; set; }
         /// <summary>The user_id property</summary>
-        public int? UserId { get; set; }
+        public long? UserId { get; set; }
         /// <summary>The username property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -46,7 +46,7 @@ namespace Kick.Client.Generated.Models.Endpoints
             {
                 { "gifted_amount", n => { GiftedAmount = n.GetIntValue(); } },
                 { "rank", n => { Rank = n.GetIntValue(); } },
-                { "user_id", n => { UserId = n.GetIntValue(); } },
+                { "user_id", n => { UserId = n.GetLongValue(); } },
                 { "username", n => { Username = n.GetStringValue(); } },
             };
         }
@@ -59,7 +59,7 @@ namespace Kick.Client.Generated.Models.Endpoints
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteIntValue("gifted_amount", GiftedAmount);
             writer.WriteIntValue("rank", Rank);
-            writer.WriteIntValue("user_id", UserId);
+            writer.WriteLongValue("user_id", UserId);
             writer.WriteStringValue("username", Username);
         }
     }

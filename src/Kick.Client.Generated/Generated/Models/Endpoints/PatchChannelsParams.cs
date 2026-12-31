@@ -13,7 +13,7 @@ namespace Kick.Client.Generated.Models.Endpoints
     #pragma warning restore CS1591
     {
         /// <summary>The category_id property</summary>
-        public int? CategoryId { get; set; }
+        public long? CategoryId { get; set; }
         /// <summary>The custom_tags property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -48,7 +48,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "category_id", n => { CategoryId = n.GetIntValue(); } },
+                { "category_id", n => { CategoryId = n.GetLongValue(); } },
                 { "custom_tags", n => { CustomTags = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "stream_title", n => { StreamTitle = n.GetStringValue(); } },
             };
@@ -60,7 +60,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("category_id", CategoryId);
+            writer.WriteLongValue("category_id", CategoryId);
             writer.WriteCollectionOfPrimitiveValues<string>("custom_tags", CustomTags);
             writer.WriteStringValue("stream_title", StreamTitle);
         }

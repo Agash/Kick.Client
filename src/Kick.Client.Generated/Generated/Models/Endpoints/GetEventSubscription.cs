@@ -21,7 +21,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public string AppId { get; set; }
 #endif
         /// <summary>The broadcaster_user_id property</summary>
-        public int? BroadcasterUserId { get; set; }
+        public long? BroadcasterUserId { get; set; }
         /// <summary>The created_at property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -83,7 +83,7 @@ namespace Kick.Client.Generated.Models.Endpoints
             return new Dictionary<string, Action<IParseNode>>
             {
                 { "app_id", n => { AppId = n.GetStringValue(); } },
-                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetIntValue(); } },
+                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetLongValue(); } },
                 { "created_at", n => { CreatedAt = n.GetStringValue(); } },
                 { "event", n => { Event = n.GetStringValue(); } },
                 { "id", n => { Id = n.GetStringValue(); } },
@@ -100,7 +100,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
             writer.WriteStringValue("app_id", AppId);
-            writer.WriteIntValue("broadcaster_user_id", BroadcasterUserId);
+            writer.WriteLongValue("broadcaster_user_id", BroadcasterUserId);
             writer.WriteStringValue("created_at", CreatedAt);
             writer.WriteStringValue("event", Event);
             writer.WriteStringValue("id", Id);

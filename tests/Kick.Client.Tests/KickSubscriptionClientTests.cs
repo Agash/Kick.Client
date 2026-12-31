@@ -57,19 +57,19 @@ public sealed class KickSubscriptionClientTests(TestContext testContext)
     public async Task EnsureSubscribedAsync_OnlyAsksForWhatIsMissing()
     {
         using Api api = new(
-            """{"data":[{"id":"01A","event":"chat.message.sent","version":1,"broadcaster_user_id":123,"method":"webhook"}],"message":"OK"}""",
+            """{"data":[{"id":"01A","event":"chat.message.sent","version":1,"broadcaster_user_id":5000000000,"method":"webhook"}],"message":"OK"}""",
             """{"data":[{"name":"channel.followed","version":1,"subscription_id":"01B"}],"message":"OK"}"""
         );
 
         IReadOnlyList<KickSubscriptionResult> results =
             await api.Subscriptions.EnsureSubscribedAsync(
                 [KickEventTypes.ChatMessageSent, KickEventTypes.ChannelFollowed],
-                123,
+                5_000_000_000,
                 testContext.CancellationToken
             );
 
         Assert.AreEqual(
-            "GET /public/v1/events/subscriptions?broadcaster_user_id=123",
+            "GET /public/v1/events/subscriptions?broadcaster_user_id=5000000000",
             api.Requests[0].Line
         );
         Assert.DoesNotContain("chat.message.sent", api.Requests[1].Body);

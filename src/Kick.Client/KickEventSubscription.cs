@@ -11,5 +11,5 @@ public sealed record KickEventSubscription(
     string Id,
     string EventType,
     int Version,
-    int? BroadcasterUserId
+    long? BroadcasterUserId
 );

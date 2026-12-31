@@ -13,7 +13,7 @@ namespace Kick.Client.Generated.Models.Endpoints
     #pragma warning restore CS1591
     {
         /// <summary>The broadcaster_user_id property</summary>
-        public int? BroadcasterUserId { get; set; }
+        public long? BroadcasterUserId { get; set; }
         /// <summary>The content property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -44,7 +44,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetIntValue(); } },
+                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetLongValue(); } },
                 { "content", n => { Content = n.GetStringValue(); } },
                 { "reply_to_message_id", n => { ReplyToMessageId = n.GetGuidValue(); } },
                 { "type", n => { Type = n.GetEnumValue<global::Kick.Client.Generated.Models.Endpoints.PostChatParams_type>(); } },
@@ -57,7 +57,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("broadcaster_user_id", BroadcasterUserId);
+            writer.WriteLongValue("broadcaster_user_id", BroadcasterUserId);
             writer.WriteStringValue("content", Content);
             writer.WriteGuidValue("reply_to_message_id", ReplyToMessageId);
             writer.WriteEnumValue<global::Kick.Client.Generated.Models.Endpoints.PostChatParams_type>("type", Type);

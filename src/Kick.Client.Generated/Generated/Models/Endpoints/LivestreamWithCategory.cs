@@ -13,7 +13,7 @@ namespace Kick.Client.Generated.Models.Endpoints
     #pragma warning restore CS1591
     {
         /// <summary>The broadcaster_user_id property</summary>
-        public int? BroadcasterUserId { get; set; }
+        public long? BroadcasterUserId { get; set; }
         /// <summary>The category property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -23,7 +23,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public global::Kick.Client.Generated.Models.Endpoints.CategoryResponse Category { get; set; }
 #endif
         /// <summary>The channel_id property</summary>
-        public int? ChannelId { get; set; }
+        public long? ChannelId { get; set; }
         /// <summary>The custom_tags property</summary>
 #if NETSTANDARD2_1_OR_GREATER || NETCOREAPP3_1_OR_GREATER
 #nullable enable
@@ -102,9 +102,9 @@ namespace Kick.Client.Generated.Models.Endpoints
         {
             return new Dictionary<string, Action<IParseNode>>
             {
-                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetIntValue(); } },
+                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetLongValue(); } },
                 { "category", n => { Category = n.GetObjectValue<global::Kick.Client.Generated.Models.Endpoints.CategoryResponse>(global::Kick.Client.Generated.Models.Endpoints.CategoryResponse.CreateFromDiscriminatorValue); } },
-                { "channel_id", n => { ChannelId = n.GetIntValue(); } },
+                { "channel_id", n => { ChannelId = n.GetLongValue(); } },
                 { "custom_tags", n => { CustomTags = n.GetCollectionOfPrimitiveValues<string>()?.AsList(); } },
                 { "has_mature_content", n => { HasMatureContent = n.GetBoolValue(); } },
                 { "language", n => { Language = n.GetStringValue(); } },
@@ -123,9 +123,9 @@ namespace Kick.Client.Generated.Models.Endpoints
         public virtual void Serialize(ISerializationWriter writer)
         {
             if(ReferenceEquals(writer, null)) throw new ArgumentNullException(nameof(writer));
-            writer.WriteIntValue("broadcaster_user_id", BroadcasterUserId);
+            writer.WriteLongValue("broadcaster_user_id", BroadcasterUserId);
             writer.WriteObjectValue<global::Kick.Client.Generated.Models.Endpoints.CategoryResponse>("category", Category);
-            writer.WriteIntValue("channel_id", ChannelId);
+            writer.WriteLongValue("channel_id", ChannelId);
             writer.WriteCollectionOfPrimitiveValues<string>("custom_tags", CustomTags);
             writer.WriteBoolValue("has_mature_content", HasMatureContent);
             writer.WriteStringValue("language", Language);

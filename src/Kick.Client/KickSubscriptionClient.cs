@@ -60,7 +60,7 @@ public sealed class KickSubscriptionClient(KickApiClient api)
     /// <param name="ct">Cancels the request.</param>
     public async Task<IReadOnlyList<KickSubscriptionResult>> SubscribeAsync(
         IReadOnlyCollection<string> eventTypes,
-        int? broadcasterUserId = null,
+        long? broadcasterUserId = null,
         CancellationToken ct = default
     )
     {
@@ -123,7 +123,7 @@ public sealed class KickSubscriptionClient(KickApiClient api)
     /// <returns>One result for each event, those that were already subscribed included.</returns>
     public async Task<IReadOnlyList<KickSubscriptionResult>> EnsureSubscribedAsync(
         IReadOnlyCollection<string> eventTypes,
-        int broadcasterUserId,
+        long broadcasterUserId,
         CancellationToken ct = default
     )
     {

@@ -37,7 +37,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public string ProfilePicture { get; set; }
 #endif
         /// <summary>The user_id property</summary>
-        public int? UserId { get; set; }
+        public long? UserId { get; set; }
         /// <summary>
         /// Creates a new instance of the appropriate class based on discriminator value
         /// </summary>
@@ -59,7 +59,7 @@ namespace Kick.Client.Generated.Models.Endpoints
                 { "email", n => { Email = n.GetStringValue(); } },
                 { "name", n => { Name = n.GetStringValue(); } },
                 { "profile_picture", n => { ProfilePicture = n.GetStringValue(); } },
-                { "user_id", n => { UserId = n.GetIntValue(); } },
+                { "user_id", n => { UserId = n.GetLongValue(); } },
             };
         }
         /// <summary>
@@ -72,7 +72,7 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteStringValue("email", Email);
             writer.WriteStringValue("name", Name);
             writer.WriteStringValue("profile_picture", ProfilePicture);
-            writer.WriteIntValue("user_id", UserId);
+            writer.WriteLongValue("user_id", UserId);
         }
     }
 }

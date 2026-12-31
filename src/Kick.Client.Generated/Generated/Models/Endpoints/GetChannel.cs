@@ -25,7 +25,7 @@ namespace Kick.Client.Generated.Models.Endpoints
         public string BannerPicture { get; set; }
 #endif
         /// <summary>The broadcaster_user_id property</summary>
-        public int? BroadcasterUserId { get; set; }
+        public long? BroadcasterUserId { get; set; }
         /// <summary>The canceled_subscribers_count property</summary>
         public int? CanceledSubscribersCount { get; set; }
         /// <summary>The category property</summary>
@@ -89,7 +89,7 @@ namespace Kick.Client.Generated.Models.Endpoints
                 { "active_gifted_subscribers_count", n => { ActiveGiftedSubscribersCount = n.GetIntValue(); } },
                 { "active_subscribers_count", n => { ActiveSubscribersCount = n.GetIntValue(); } },
                 { "banner_picture", n => { BannerPicture = n.GetStringValue(); } },
-                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetIntValue(); } },
+                { "broadcaster_user_id", n => { BroadcasterUserId = n.GetLongValue(); } },
                 { "canceled_subscribers_count", n => { CanceledSubscribersCount = n.GetIntValue(); } },
                 { "category", n => { Category = n.GetObjectValue<global::Kick.Client.Generated.Models.Endpoints.CategoryResponse>(global::Kick.Client.Generated.Models.Endpoints.CategoryResponse.CreateFromDiscriminatorValue); } },
                 { "channel_description", n => { ChannelDescription = n.GetStringValue(); } },
@@ -108,7 +108,7 @@ namespace Kick.Client.Generated.Models.Endpoints
             writer.WriteIntValue("active_gifted_subscribers_count", ActiveGiftedSubscribersCount);
             writer.WriteIntValue("active_subscribers_count", ActiveSubscribersCount);
             writer.WriteStringValue("banner_picture", BannerPicture);
-            writer.WriteIntValue("broadcaster_user_id", BroadcasterUserId);
+            writer.WriteLongValue("broadcaster_user_id", BroadcasterUserId);
             writer.WriteIntValue("canceled_subscribers_count", CanceledSubscribersCount);
             writer.WriteObjectValue<global::Kick.Client.Generated.Models.Endpoints.CategoryResponse>("category", Category);
             writer.WriteStringValue("channel_description", ChannelDescription);

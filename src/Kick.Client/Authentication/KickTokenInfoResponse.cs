@@ -5,5 +5,5 @@ namespace Kick.Client.Authentication;
 /// <summary>The introspection endpoint's answer.</summary>
 /// <param name="Data">What it says about the token.</param>
 internal sealed record KickTokenInfoResponse(
-    [property: JsonPropertyName("data")] KickTokenInfo? Data = null
+    [property: JsonPropertyName("data")] KickTokenInfoAnswer? Data = null
 );

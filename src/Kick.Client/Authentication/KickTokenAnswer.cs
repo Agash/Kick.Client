@@ -28,6 +28,6 @@ internal sealed record KickTokenAnswer
             ExpiresAt = now.AddSeconds(ExpiresIn),
             RefreshToken = RefreshToken,
             RefreshExpiresAt = RefreshExpiresIn is { } seconds ? now.AddSeconds(seconds) : null,
-            Scope = Scope,
+            Scopes = Scope?.Split(' ', StringSplitOptions.RemoveEmptyEntries) ?? [],
         };
 }

@@ -12,7 +12,7 @@ public sealed class KickAuthorizationTests
     {
         ClientId = "client-123",
         RedirectUri = new Uri("https://example.test/callback"),
-        Scopes = "user:read channel:read",
+        Scopes = [KickScopes.UserRead, KickScopes.ChannelRead],
     };
 
     [TestMethod]

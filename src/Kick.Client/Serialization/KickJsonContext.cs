@@ -8,7 +8,10 @@ namespace Kick.Client.Serialization;
 // A repeated key fails: another reader of the same signed body could take the other value.
 [JsonSourceGenerationOptions(
     AllowDuplicateProperties = false,
-    Converters = [typeof(LenientEnumConverter<KickRedemptionStatus>)],
+    Converters = [
+        typeof(LenientEnumConverter<KickRedemptionStatus>),
+        typeof(LenientEnumConverter<KickTokenType>),
+    ],
     RespectNullableAnnotations = true,
     RespectRequiredConstructorParameters = true
 )]

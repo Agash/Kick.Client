@@ -1,8 +1,8 @@
 namespace Kick.Client.Authentication;
 
 /// <summary>
-/// String constants for every Kick OAuth 2.1 scope, plus preset scope combinations
-/// for common integration scenarios.
+/// What an app may ask a user for, and the combinations common apps need. Add to one with
+/// <c>[.. KickScopes.ChatBot, KickScopes.KicksRead]</c>.
 /// </summary>
 public static class KickScopes
 {
@@ -49,36 +49,29 @@ public static class KickScopes
     /// Gets scopes required for a chat bot integration:
     /// <c>user:read channel:read chat:write events:subscribe</c>.
     /// </summary>
-    public static string ChatBot { get; } = Join(UserRead, ChannelRead, ChatWrite, EventsSubscribe);
+    public static IReadOnlyList<string> ChatBot { get; } =
+    [UserRead, ChannelRead, ChatWrite, EventsSubscribe];
 
     /// <summary>
     /// Gets scopes for a full webhook-based provider (events, metadata, reward management, moderation):
     /// <c>user:read channel:read channel:write channel:rewards:read channel:rewards:write events:subscribe moderation:ban kicks:read</c>.
     /// </summary>
-    public static string WebhookProvider { get; } =
-        Join(
-            UserRead,
-            ChannelRead,
-            ChannelWrite,
-            ChannelRewardsRead,
-            ChannelRewardsWrite,
-            EventsSubscribe,
-            ModerationBan,
-            KicksRead
-        );
+    public static IReadOnlyList<string> WebhookProvider { get; } =
+    [
+        UserRead,
+        ChannelRead,
+        ChannelWrite,
+        ChannelRewardsRead,
+        ChannelRewardsWrite,
+        EventsSubscribe,
+        ModerationBan,
+        KicksRead,
+    ];
 
     /// <summary>
     /// Gets read-only scopes that grant no write or moderation access:
     /// <c>user:read channel:read channel:rewards:read kicks:read</c>.
     /// </summary>
-    public static string ReadOnly { get; } =
-        Join(UserRead, ChannelRead, ChannelRewardsRead, KicksRead);
-
-    /// <summary>
-    /// Joins the supplied <paramref name="scopes"/> into a single space-separated string
-    /// suitable for the OAuth <c>scope</c> parameter.
-    /// </summary>
-    /// <param name="scopes">One or more scope constants to combine.</param>
-    /// <returns>A space-separated scope string.</returns>
-    public static string Join(params string[] scopes) => string.Join(' ', scopes);
+    public static IReadOnlyList<string> ReadOnly { get; } =
+    [UserRead, ChannelRead, ChannelRewardsRead, KicksRead];
 }

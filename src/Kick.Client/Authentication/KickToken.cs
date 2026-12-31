@@ -21,8 +21,8 @@ public sealed record KickToken
     /// </summary>
     public DateTimeOffset? RefreshExpiresAt { get; init; }
 
-    /// <summary>Gets the granted scopes, separated by spaces, when Kick named them.</summary>
-    public string? Scope { get; init; }
+    /// <summary>Gets what the token may be used for, from <see cref="KickScopes"/>; empty when Kick does not say.</summary>
+    public IReadOnlyList<string> Scopes { get; init; } = [];
 
     /// <summary>Returns the token without its secrets.</summary>
     /// <returns>When it expires.</returns>

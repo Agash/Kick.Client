@@ -56,7 +56,7 @@ public sealed record KickAuthorization
             ("response_type", "code"),
             ("redirect_uri", options.RedirectUri.OriginalString),
             ("state", state),
-            ("scope", options.Scopes),
+            ("scope", string.Join(' ', options.Scopes)),
             ("code_challenge", ChallengeOf(verifier)),
             ("code_challenge_method", "S256"),
         ];
